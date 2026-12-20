@@ -457,6 +457,7 @@ body.app .toast{bottom:96px}
   .lupares{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
   @media(max-width:520px){.lupares{grid-template-columns:1fr}}
   .lupares svg{width:150px;height:auto;background:#fff;border-radius:12px;padding:10px}
+  .lupaprev{background:var(--field);border-radius:16px;padding:10px;line-height:0}.lupaprev canvas{width:100%;height:auto;border-radius:8px}
   .tabprev{background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;overflow:auto}
   .tabprev svg{width:min(100%,340px);height:auto}
   .lstat{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -953,7 +954,7 @@ function drawLayer(x,L,v,k){
   const g=geo(L,t);x.font=fontStr(L,g.fs*k);x.letterSpacing=((L.ls||0)*k*g.fs/(L.fs*H))+'px';x.fillStyle=col;x.textAlign=L.align;x.textBaseline='alphabetic';
   const lh=g.fs*1.15;g.lines.forEach((s,i)=>x.fillText(s,(g.ax+(L.align==='center'?(L.ls||0)/2:0))*k,(g.base+i*lh)*k));x.letterSpacing='0px';
 }
-function renderTo(c,v,k){c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.drawImage(swapped(v,k),0,0);for(const L of P.layers)drawLayer(x,L,v,k)}
+function renderTo(c,v,k){c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.drawImage(swapped(v,k),0,0);for(const L of P.layers)drawLayer(x,L,v,k);drawVarLupa(x,v,k)}
 
 /* ============ verificação do padrão da linha ============ */
 const isUp=s=>s===s.toLocaleUpperCase('pt-BR')&&s!==s.toLocaleLowerCase('pt-BR');
@@ -975,6 +976,8 @@ function checks(v){
     if(v.colors[L.id]&&v.colors[L.id].toLowerCase()!==shift(L.color,v).toLowerCase())out.push({lv:'warn',L:L.id,tt:'Cor de texto fora do original',tx:`“${L.name}” usa uma cor diferente da do rótulo original.`,fx:[['Usar cor original','color']]});
   }
   if(!P.sample&&P.base&&!P.base.sample&&!P.fonts.length&&P.layers.some(L=>(v.texts[L.id]??L.text)!==L.text))out.push({lv:'warn',tt:'Fonte original não enviada',tx:'Os textos novos estão numa fonte genérica e podem destoar do rótulo. Envie a fonte na etapa Rótulo.',fx:[['Enviar fonte','font']]});
+  if(v.lupa?.on){const r=lupaRect(v);if(r&&r.y+r.h>H/2)out.push({lv:'warn',tt:'Lupa fora da metade superior',tx:'A lupa precisa ficar inteira na metade superior do painel principal. Diminua o tamanho dela.',fx:[['Ver legislação','leg']]});
+    const c=P.legal?lupasFor(v):null;if(c&&c.join()!==v.lupa.list.join())out.push({lv:'warn',tt:'Lupa desatualizada',tx:c.length?`Pelos valores nutricionais, a lupa desta versão deveria ser ALTO EM ${c.join(', ')}.`:'Pelos valores nutricionais, esta versão não precisa de lupa.',fx:[['Ver legislação','leg']]})}
   const lu=P.legal?lupasFor(v):null;if(lu&&lu.length&&!P.legal.lupaOk[v.id])out.push({lv:'warn',tt:'Lupa obrigatória',tx:`Pelos valores nutricionais, esta versão precisa da lupa ALTO EM ${lu.join(', ')} na metade superior do painel principal.`,fx:[['Ver legislação','leg']]});
   return out;
 }
@@ -1345,7 +1348,7 @@ $('#mk-out').addEventListener('click',async e=>{
 
 /* --- desenho das cenas --- */
 const lblCache=new Map();
-function labelImg(v){const key=v.id+JSON.stringify([v.texts,v.colors,v.swap,P.layers.map(L=>[L.x,L.y,L.align,L.fs,L.font])]);if(lblCache.has(key))return lblCache.get(key);const c=document.createElement('canvas');renderTo(c,v,Math.min(1,900/Math.max(W,H)));if(lblCache.size>40)lblCache.clear();lblCache.set(key,c);return c}
+function labelImg(v){const key=v.id+JSON.stringify([v.texts,v.colors,v.swap,v.lupa,P.layers.map(L=>[L.x,L.y,L.align,L.fs,L.font])]);if(lblCache.has(key))return lblCache.get(key);const c=document.createElement('canvas');renderTo(c,v,Math.min(1,900/Math.max(W,H)));if(lblCache.size>40)lblCache.clear();lblCache.set(key,c);return c}
 const tintOf=v=>{const s=P.swaps[0];return s?(v.swap[s.id]||s.from):'#9a3b2c'};
 function blurDraw(x,px,fn){x.save();x.filter=`blur(${px}px)`;fn();x.restore()}
 /* texturas: ruído suave, grão de foto e papel */
@@ -1648,11 +1651,11 @@ function renderDir(){
   $('#n-prod').textContent=PRODUCERS.length;$('#n-graf').textContent=PRINTERS.length;setDirTab(dirTab);
 }
 $('#v-dir').addEventListener('click',e=>{const t=e.target.closest('[data-dtalk],[data-dquote]');if(!t)return;
-  pendingProd=t.dataset.dtalk?{k:'talk',id:t.dataset.dtalk}:{k:'quote',id:t.dataset.dquote};
+  pickMode='prod';pendingProd=t.dataset.dtalk?{k:'talk',id:t.dataset.dtalk}:{k:'quote',id:t.dataset.dquote};
   if(!APP.projects.length){toast('Crie um projeto primeiro.');return}
   $('#pk-proj').innerHTML=APP.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#pk-title').textContent=t.dataset.dtalk?'Conversar sobre qual projeto?':'Orçamento de qual projeto?';$('#dl-pick').showModal()});
-$('#dl-pick').addEventListener('close',()=>{if($('#dl-pick').returnValue!=='ok'){pendingProd=null;return}pendingProd.pid=$('#pk-proj').value;location.hash='#p-'+pendingProd.pid});
+$('#dl-pick').addEventListener('close',()=>{if($('#dl-pick').returnValue!=='ok'){pendingProd=null;pendingLeg=null;return}const pid=$('#pk-proj').value;if(pickMode==='prod'){if(!pendingProd)return;pendingProd.pid=pid}else pendingLeg={pid,mode:pickMode,list:GL.slice()};go('#p-'+pid)});
 function applyPending(){if(!pendingProd||!P||P.id!==pendingProd.pid)return;const p=pendingProd;pendingProd=null;if(!P.base){toast('Esse projeto ainda não tem rótulo.');return}
   goStep('prod');if(p.k==='talk')openChat(p.id);else{P.print.path='grafica';renderProd();openQuote(p.id)}}
 
@@ -1732,7 +1735,7 @@ function legGuide(){return `<div class="soon"><strong>Normas em revisão.</stron
   <div class="card2 lg"><h3>Arquivos oficiais e normas</h3><ul>${LEGLINKS.map(([t,u])=>`<li><a href="${u}">${esc(t)}</a></li>`).join('')}</ul><p style="margin-top:8px">Na arte final, use sempre os arquivos oficiais da Anvisa para a lupa e a tabela.</p></div>`}
 function renderLeg(){
   legInit();const L=P.legal;$$('#leg-tabs [data-ltab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ltab===L.tab)));const o=$('#leg-out');
-  if(L.tab==='guia'){o.innerHTML=legGuide();return}
+  if(L.tab==='guia'){o.innerHTML=`<div class="card2"><h3>Baixar ou adicionar a lupa e a tabela</h3><p class="hint">Na aba “Lupa e tabela”, escolha a versão para baixar a lupa e a tabela nutricional ou adicionar a lupa direto ao rótulo.</p><button class="pri" data-ltab-go="nut" style="justify-self:start">Ir para Lupa e tabela</button></div>`+legGuide();return}
   if(L.tab==='check'){
     const done=Object.values(L.checks).filter(Boolean).length,stat=P.variants.map(v=>{const lu=lupasFor(v);return `<div class="lstat"><strong>${esc(v.name)}</strong><span class="${lu&&lu.length?'st8':lu?'st8 ok':'hint'}">${lu==null?'Sem dados nutricionais':lu.length?'Lupa: ALTO EM '+esc(lu.join(', ')):'Sem lupa'}</span></div>`}).join('');
     o.innerHTML=`<div class="card2"><div class="prog2"><span class="big2">${done}/${NCHECK}</span><div class="bar"><i style="width:${done/NCHECK*100}%"></i></div><span class="hint">itens conferidos</span></div></div>
@@ -1748,26 +1751,69 @@ function renderLeg(){
     <div class="vchips"><button data-solid="1" aria-pressed="${L.solid}">Sólido ou semissólido (por 100 g)</button><button data-solid="0" aria-pressed="${!L.solid}">Líquido (por 100 ml)</button></div></div>
   <div class="card2"><h3>Valores por 100 ${L.solid?'g':'ml'}</h3><p class="hint">Use os valores do laudo ou da nutricionista.</p><div class="nutgrid">${NUTS.map(([k,name,u])=>`<label class="f"><span>${name} (${u})</span><input data-nut="${k}" inputmode="decimal" value="${esc(n[k]??'')}"></label>`).join('')}</div>
     <div class="nutgrid" style="margin-top:6px"><label class="f"><span>Porção (${L.solid?'g':'ml'})</span><input data-nut="porc" inputmode="decimal" value="${esc(n.porc??'')}"></label><label class="f"><span>Medida caseira</span><input data-nut="med" value="${esc(n.med??'')}" placeholder="Ex.: 1 colher de sopa"></label><label class="f"><span>Porções por embalagem</span><input data-nut="pemb" value="${esc(n.pemb??'')}" placeholder="Ex.: cerca de 8"></label></div></div>
-  <div class="card2" id="lupa-box">${lupaBox(v)}</div>
+  <div class="card2" id="lupa-box"></div>
   <div class="card2"><div class="row" style="justify-content:space-between"><h3>Tabela nutricional</h3><button class="pri" id="tab-dl">Baixar tabela (SVG)</button></div><div class="tabprev" id="tab-prev">${tableSVG(n,!L.solid)}</div><p class="hint">Modelo vertical, formato padrão. Arredondamento simplificado: confira as regras do Anexo VI da IN 75/2020 e compare com o modelo oficial antes da arte final.</p></div>`;
+  setLupaBox(v);
 }
-function lupaBox(v){const L=P.legal,lu=lupasFor(v);
-  if(lu==null)return `<h3>Lupa</h3><p class="hint">Preencha açúcares adicionados, gorduras saturadas e sódio para saber se esta versão precisa de lupa.</p>`;
-  if(!lu.length)return `<h3>Lupa</h3><p class="okline">Esta versão não precisa de lupa.</p>`;
-  return `<h3>Lupa obrigatória</h3><div class="lupares">${lupaSVG(lu)}<div style="display:grid;gap:10px"><p>Esta versão precisa da lupa <strong>ALTO EM ${esc(lu.join(', '))}</strong> na metade superior do painel principal.</p><p class="hint">Prévia ilustrativa. Na arte final, use o arquivo oficial da Anvisa.</p><a class="btn" style="justify-self:start" href="${LEGLINKS[0][1]}">Baixar modelos oficiais</a><label class="check"><input type="checkbox" data-lok ${L.lupaOk[v.id]?'checked':''}>A lupa já está aplicada no rótulo desta versão</label></div></div>`}
+const LNAMES=['AÇÚCAR ADICIONADO','GORDURA SATURADA','SÓDIO'];
+function lupaDims(n){const Y=12,Z=1.6,bw=8*Y,bh=3*Y,pad=2*Z;return{Y,Z,bw,bh,pad,W:bw+pad*2+Z*2,H:Z*2+pad*2+bh*(n+1)+2*Z*n}}
+function drawLupa(x,list,X,Y0,Wt){const d=lupaDims(list.length),k=Wt/d.W,{Y,Z,bw,bh,pad}=d;x.save();x.translate(X,Y0);x.scale(k,k);
+  x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=Z;x.beginPath();x.roundRect(Z/2,Z/2,d.W-Z,d.H-Z,3*Z);x.fill();x.stroke();
+  let y=Z+pad;const cx=Z+pad+bh*.42,cy=y+bh*.44;x.save();x.translate(cx,cy);x.rotate(-Math.PI/6);x.lineWidth=Z*1.6;x.beginPath();x.arc(0,0,bh*.24,0,7);x.stroke();x.lineWidth=Z*2.4;x.lineCap='round';x.beginPath();x.moveTo(0,bh*.24);x.lineTo(0,bh*.48);x.stroke();x.restore();
+  x.fillStyle='#000';x.textAlign='center';x.textBaseline='alphabetic';x.letterSpacing='0px';x.font=`700 ${Y*1.25}px "Arial Narrow", Arial, sans-serif`;x.fillText('ALTO EM',Z+pad+bh*.9+(bw-bh*.9)/2,y+bh*.66);
+  for(const s of list){y+=bh+2*Z;x.fillStyle='#000';x.beginPath();x.roundRect(Z+pad,y,bw,bh,Z*1.5);x.fill();let fs=Y*1.38;x.font=`700 ${fs}px "Arial Narrow", Arial, sans-serif`;const m=x.measureText(s).width;if(m>bw*.9){fs*=bw*.9/m;x.font=`700 ${fs}px "Arial Narrow", Arial, sans-serif`}x.fillStyle='#fff';x.fillText(s,Z+pad+bw/2,y+bh*.5+fs*.36)}
+  x.restore();return d.H*k}
+function lupaRect(v){const l=v.lupa;if(!l?.on||!l.list?.length)return null;const d=lupaDims(l.list.length),w=W*l.size,h=w*d.H/d.W,m=Math.min(W,H)*.04;return{x:l.pos==='tl'?m:W-m-w,y:m,w,h}}
+function drawVarLupa(x,v,k){const r=lupaRect(v);if(r)drawLupa(x,v.lupa.list,r.x*k,r.y*k,r.w*k)}
+function lupaListFor(v){const L=P.legal,comp=lupasFor(v);return comp&&comp.length?comp:comp==null?(L.manual||[]):[]}
+async function dlLupa(list,fmt,name){const nm=name.replace(/[^\p{L}\p{N} ._-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,90);
+  if(fmt==='svg'){toast(await saveFile(nm+'.svg',new Blob([lupaSVG(list).replace('<svg ','<svg width="'+Math.round(lupaDims(list.length).W*4)+'" ')],{type:'image/svg+xml'})));return}
+  const d=lupaDims(list.length),c=document.createElement('canvas');c.width=Math.round(d.W*12);c.height=Math.round(d.H*12);drawLupa(c.getContext('2d'),list,0,0,c.width);const b=await new Promise(r=>c.toBlob(r,'image/png'));toast(await saveFile(nm+'.png',b))}
+function lupaBox(v){const L=P.legal,comp=lupasFor(v),list=lupaListFor(v),on=v.lupa?.on;
+  let h=`<h3>${comp&&comp.length?'Lupa obrigatória':'Lupa'}</h3>`;
+  if(comp==null)h+=`<p class="hint">Preencha os valores nutricionais acima para o app calcular, ou escolha os nutrientes da lupa à mão:</p><div class="fins">${LNAMES.map(n=>`<label class="fin"><input type="checkbox" data-man="${n}" ${list.includes(n)?'checked':''}>${n}</label>`).join('')}</div>`;
+  else if(!comp.length)h+=`<p class="okline">Esta versão não precisa de lupa.</p>${on?'<button data-lupa-rm style="justify-self:start">Remover a lupa do rótulo</button>':''}`;
+  if(list.length){
+    h+=`<div class="lupares">${lupaSVG(list)}<div style="display:grid;gap:10px">${comp&&comp.length?`<p>Esta versão precisa da lupa <strong>ALTO EM ${esc(list.join(', '))}</strong> na metade superior do painel principal.</p>`:''}
+      <div class="row"><button class="pri" data-lupa-add>${on?'Atualizar no rótulo':'Adicionar ao rótulo desta versão'}</button>${on?'<button data-lupa-rm>Remover do rótulo</button>':''}</div>
+      <div class="row"><button class="mini" data-lupa-dl="svg">Baixar SVG</button><button class="mini" data-lupa-dl="png">Baixar PNG</button><a class="btn mini" href="${LEGLINKS[0][1]}">Modelos oficiais</a></div></div></div>`;
+    if(on)h+=`<div class="c2"><label class="f"><span>Posição</span><select data-lupa-pos><option value="tr" ${v.lupa.pos!=='tl'?'selected':''}>Canto superior direito</option><option value="tl" ${v.lupa.pos==='tl'?'selected':''}>Canto superior esquerdo</option></select></label><label class="f"><span>Tamanho: <output>${Math.round(v.lupa.size*100)}</output>% da largura</span><input type="range" data-lupa-size min="8" max="40" value="${Math.round(v.lupa.size*100)}"></label></div><div class="lupaprev"><canvas id="lupa-prev"></canvas></div>`;
+    h+=`<p class="hint">A lupa do app segue as proporções da IN 75/2020, Anexo XVIII. Antes de imprimir, confira com o arquivo oficial da Anvisa.</p>`}
+  return h}
+function setLupaBox(v){$('#lupa-box').innerHTML=lupaBox(v);const c=$('#lupa-prev');if(c)renderTo(c,v,Math.min(1,700/Math.max(W,H)))}
 $('#leg-tabs').onclick=e=>{const b=e.target.closest('[data-ltab]');if(!b)return;P.legal.tab=b.dataset.ltab;renderLeg();touch()};
 $('#leg-out').addEventListener('click',e=>{const L=P.legal;
   const lv=e.target.closest('[data-lv]');if(lv){L.vid=lv.dataset.lv;renderLeg();touch();return}
   const so=e.target.closest('[data-solid]');if(so){L.solid=so.dataset.solid==='1';renderLeg();touch();return}
+  const tg=e.target.closest('[data-ltab-go]');if(tg){L.tab=tg.dataset.ltabGo;renderLeg();touch();return}
+  const vv=P.variants.find(x=>x.id===L.vid)||cur();
+  if(e.target.closest('[data-lupa-add]')){const list=lupaListFor(vv);if(!list.length)return;push();vv.lupa={on:true,list,pos:vv.lupa?.pos||'tr',size:vv.lupa?.size||.22};L.lupaOk[vv.id]=true;setLupaBox(vv);touch();toast(`Lupa adicionada ao rótulo de ${vv.name}.`);return}
+  if(e.target.closest('[data-lupa-rm]')){push();if(vv.lupa)vv.lupa.on=false;L.lupaOk[vv.id]=false;setLupaBox(vv);touch();toast('Lupa removida do rótulo.');return}
+  const ld=e.target.closest('[data-lupa-dl]');if(ld){dlLupa(lupaListFor(vv),ld.dataset.lupaDl,'Lupa '+P.name+' '+vv.name);return}
   if(e.target.closest('#tab-dl')){const v=P.variants.find(x=>x.id===L.vid)||cur(),svg=tableSVG(L.nut[v.id]||{},!L.solid);
     saveFile(('Tabela nutricional '+P.name+' '+v.name).replace(/[^\p{L}\p{N} ._-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,90)+'.svg',new Blob([svg],{type:'image/svg+xml'})).then(toast)}});
 $('#leg-out').addEventListener('input',e=>{const t=e.target,L=P.legal;
   if(t.dataset.ck){L.checks[t.dataset.ck]=t.checked;const done=Object.values(L.checks).filter(Boolean).length;const b=$('#leg-out .big2');if(b)b.textContent=`${done}/${NCHECK}`;const i=$('#leg-out .prog2 .bar i');if(i)i.style.width=done/NCHECK*100+'%';touch();return}
   if(t.dataset.lg){const k=t.dataset.lg;if(k==='pw')L.panel.w=t.value;if(k==='ph')L.panel.h=t.value;if(k==='nv')L.net.v=t.value;if(k==='nu')L.net.u=t.value;touch();clearTimeout(t._r);t._r=setTimeout(()=>{const id=document.activeElement?.dataset?.lg,pos=document.activeElement?.selectionStart;renderLeg();if(id){const el=$(`[data-lg="${id}"]`);el?.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}},500);return}
+  if(t.dataset.man){L.manual=$$('[data-man]:checked').map(i=>i.dataset.man);const v=P.variants.find(x=>x.id===L.vid)||cur();if(v.lupa?.on&&lupasFor(v)==null)v.lupa.list=L.manual.slice();setLupaBox(v);touch();return}
+  if(t.hasAttribute('data-lupa-size')){const v=P.variants.find(x=>x.id===L.vid)||cur();v.lupa.size=+t.value/100;const o=t.closest('label').querySelector('output');if(o)o.textContent=t.value;const c=$('#lupa-prev');if(c)renderTo(c,v,Math.min(1,700/Math.max(W,H)));touch();return}
   if(t.hasAttribute('data-lok')){const v=P.variants.find(x=>x.id===L.vid)||cur();L.lupaOk[v.id]=t.checked;touch();return}
-  if(t.dataset.nut){const v=P.variants.find(x=>x.id===L.vid)||cur();(L.nut[v.id]||={})[t.dataset.nut]=t.value;$('#lupa-box').innerHTML=lupaBox(v);$('#tab-prev').innerHTML=tableSVG(L.nut[v.id],!L.solid);touch()}});
-$('#leg-out').addEventListener('change',e=>{if(e.target.dataset.lg==='nu'){P.legal.net.u=e.target.value;renderLeg();touch()}});
-function renderGlobalLeg(){$('#gl-guide').innerHTML=legGuide()}
+  if(t.dataset.nut){const v=P.variants.find(x=>x.id===L.vid)||cur();(L.nut[v.id]||={})[t.dataset.nut]=t.value;setLupaBox(v);$('#tab-prev').innerHTML=tableSVG(L.nut[v.id],!L.solid);touch()}});
+$('#leg-out').addEventListener('change',e=>{if(e.target.dataset.lg==='nu'){P.legal.net.u=e.target.value;renderLeg();touch()}if(e.target.hasAttribute('data-lupa-pos')){const v=P.variants.find(x=>x.id===P.legal.vid)||cur();v.lupa.pos=e.target.value;const c=$('#lupa-prev');if(c)renderTo(c,v,Math.min(1,700/Math.max(W,H)));touch()}});
+let GL=['AÇÚCAR ADICIONADO'];
+function gLupaInner(){return GL.length?`${lupaSVG(GL)}<div style="display:grid;gap:10px"><div class="row"><button class="pri" data-g-add>Adicionar a um rótulo meu</button></div><div class="row"><button class="mini" data-g-dl="svg">Baixar SVG</button><button class="mini" data-g-dl="png">Baixar PNG</button><a class="btn mini" href="${LEGLINKS[0][1]}">Modelos oficiais</a></div><p class="hint">Segue as proporções da IN 75/2020, Anexo XVIII. Confira com o arquivo oficial antes de imprimir.</p></div>`:'<p class="hint">Escolha ao menos um nutriente.</p>'}
+function legDownloads(){return `<div class="card2"><h3>Baixar ou adicionar a lupa</h3><p class="hint">Marque os nutrientes que passaram do limite. A lupa sai pronta para baixar ou para entrar no rótulo de um projeto.</p><div class="fins">${LNAMES.map(n=>`<label class="fin"><input type="checkbox" data-gman="${n}" ${GL.includes(n)?'checked':''}>${n}</label>`).join('')}</div><div class="lupares" id="gl-lupa">${gLupaInner()}</div></div>
+  <div class="card2"><h3>Tabela nutricional</h3><p class="hint">A tabela é montada com os valores de cada versão, dentro do projeto, e sai pronta para baixar em SVG.</p><button class="pri" data-g-tab style="justify-self:start">Montar a tabela de um projeto</button></div>`}
+function renderGlobalLeg(){$('#gl-guide').innerHTML=legDownloads()+legGuide()}
+let pickMode='prod',pendingLeg=null;
+function openPick(mode,title){pickMode=mode;if(!APP.projects.length){toast('Crie um projeto primeiro.');return}$('#pk-proj').innerHTML=APP.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('#pk-title').textContent=title;$('#dl-pick').showModal()}
+$('#gl-guide').addEventListener('input',e=>{if(e.target.dataset.gman){GL=$$('[data-gman]:checked').map(i=>i.dataset.gman);$('#gl-lupa').innerHTML=gLupaInner()}});
+$('#gl-guide').addEventListener('click',e=>{const d=e.target.closest('[data-g-dl]');if(d){dlLupa(GL,d.dataset.gDl,'Lupa ALTO EM');return}
+  if(e.target.closest('[data-g-add]')){openPick('lupa','Adicionar a lupa a qual projeto?');return}
+  if(e.target.closest('[data-g-tab]')){openPick('tab','Montar a tabela de qual projeto?')}});
+function applyLeg(){if(!pendingLeg||!P||P.id!==pendingLeg.pid)return;const p=pendingLeg;pendingLeg=null;if(!P.base){toast('Esse projeto ainda não tem rótulo.');return}
+  legInit();P.legal.tab='nut';if(p.mode==='lupa')P.legal.manual=p.list;goStep('leg');scrollTo({top:0});
+  toast(p.mode==='lupa'?'Escolha a versão e toque em “Adicionar ao rótulo desta versão”.':'Escolha a versão e preencha os valores por 100 g.')}
 
 /* ============ compartilhar ============ */
 function openShare(){$('#sh-name').textContent=P.name;renderShare();$('#dl-share').showModal()}
@@ -1840,7 +1886,7 @@ async function route(){
   if(!APP.user){$('#v-auth').hidden=false;renderTop();fanArt();return}
   renderTop();
   if(!APP.sample2){try{await createSample2()}catch(e){console.error(e)}}
-  if(h.startsWith('#p-')){$('#v-proj').hidden=false;if(!P||P.id!==h.slice(3))await openProject(h.slice(3));else goStep(P.step);applyPending();if(pendingStep&&P){goStep(pendingStep);pendingStep=null}return}
+  if(h.startsWith('#p-')){$('#v-proj').hidden=false;if(!P||P.id!==h.slice(3))await openProject(h.slice(3));else goStep(P.step);applyPending();applyLeg();if(pendingStep&&P){goStep(pendingStep);pendingStep=null}return}
   if(P&&P.members){await persist()}P=null;
   if(h==='#plano'){$('#v-plan').hidden=false;renderPlan();return}
   if(h==='#producao'){$('#v-dir').hidden=false;renderDir();return}
