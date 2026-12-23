@@ -93,7 +93,7 @@ body.app .toast{bottom:96px}
 </style>
 <nav class="bnav" id="bnav" aria-label="Menu principal" hidden>
   <a href="#projetos" data-nav="projetos" title="Projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg><span class="sr">Projetos</span></a>
-  <a href="#producao" data-nav="producao" title="Produtores e gráficas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10v7H7z"/></svg><span class="sr">Produtores e gráficas</span></a>
+  <a href="#producao" data-nav="producao" title="Designers, produtores e gráficas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10v7H7z"/></svg><span class="sr">Designers, produtores e gráficas</span></a>
   <button class="plus" id="nav-new" title="Novo projeto" aria-label="Novo projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <a href="#legislacao" data-nav="legislacao" title="Legislação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M14 3.5v5h5M8.5 14l2.2 2.2 4.8-4.7"/></svg><span class="sr">Legislação</span></a>
   <button id="nav-mock" title="Mockups do projeto mais recente" aria-label="Mockups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5"/></svg></button>
@@ -113,6 +113,23 @@ body.app .toast{bottom:96px}
 @keyframes fan{from{opacity:0;transform:translate(-50%,-40%) rotate(0)}to{opacity:1;transform:translate(var(--x),-50%) rotate(var(--r))}}
 .aform{padding:40px max(24px,5vw);display:grid;align-content:center;gap:18px;max-width:520px;width:100%;justify-self:center}
 .aform h2{font-size:30px}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kind button{display:grid;gap:2px;justify-items:start;text-align:left;padding:14px 16px;border-radius:16px;background:var(--field);border:1.5px solid transparent;min-height:0;font-weight:400;line-height:1.35}
+.kind button b{font-size:15px}.kind button span{font-size:13px;color:var(--mute)}
+.kind button[aria-pressed=true]{border-color:var(--sel);background:var(--hover)}
+.ptypes{display:flex;gap:6px;flex-wrap:wrap}
+.ptypes button{border-radius:999px;padding:9px 14px;min-height:0;background:var(--field);font-size:14px;border:1.5px solid transparent}
+.ptypes button[aria-pressed=true]{border-color:var(--sel);background:var(--hover);color:var(--ink)}
+.astep{display:grid;gap:18px}
+.back2{justify-self:start;background:none;padding:0;min-height:0;color:var(--mute);font-weight:600}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.r2{grid-template-columns:1fr}}
+.f em{font-style:normal;font-weight:400;color:#6f6c66}
+.tagsel{display:flex;gap:6px;flex-wrap:wrap}.tagsel .fin{padding:7px 12px;font-size:13px}
+.f textarea{resize:vertical;min-height:84px}
+.bioc{justify-self:end;font-size:12px;color:var(--mute)}
+.proprev .lab{display:block;margin-bottom:8px}
+.proprev .card2{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.youtag{font-size:12px;font-weight:700;background:var(--field);color:var(--ink);border-radius:999px;padding:4px 10px}
 .perks{display:grid;gap:8px;font-size:15px;padding:0;margin:0;list-style:none}
 .perks li{position:relative;padding-left:18px}.perks li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .swl{background:none;border:0;color:var(--acc2);padding:0;min-height:0;font-size:15px;text-decoration:underline}
@@ -130,10 +147,20 @@ body.app .toast{bottom:96px}
   <form class="aform" id="authf" novalidate>
     <span class="proto">Protótipo · nada sai do seu navegador e a senha não é guardada</span>
     <h2 id="a-title">Crie sua conta</h2>
-    <ul class="perks"><li>7 dias grátis, sem cartão para começar</li><li>Depois, <strong id="a-price"></strong> com cartão de crédito</li><li>Mockups realistas da linha inteira</li><li>Cancele quando quiser</li></ul>
+    <div class="astep" id="a-step1">
+    <div class="kind" id="a-kindf" role="group" aria-label="Tipo de conta"><button type="button" data-kind="marca" aria-pressed="true"><b>Tenho uma marca</b><span>Quero desdobrar meus rótulos</span></button><button type="button" data-kind="pro" aria-pressed="false"><b>Sou profissional</b><span>Designer, produtor gráfico ou gráfica</span></button></div>
+    <div class="f" id="a-ptypef" hidden><span>Qual é a sua área?</span><div class="ptypes" id="a-ptype" role="group" aria-label="Área"><button type="button" data-ptype="designer" aria-pressed="true">Designer gráfico</button><button type="button" data-ptype="produtor" aria-pressed="false">Produtor gráfico</button><button type="button" data-ptype="grafica" aria-pressed="false">Gráfica</button></div></div>
+    <ul class="perks" id="a-perks-pro" hidden><li>Seu perfil no diretório de profissionais do Desdobra</li><li>Clientes chegam com o projeto, as versões e as especificações organizados</li><li>Você também pode usar o editor nos 7 dias de teste</li></ul>
+    <ul class="perks" id="a-perks"><li>7 dias grátis, sem cartão para começar</li><li>Depois, <strong id="a-price"></strong> com cartão de crédito</li><li>Mockups realistas da linha inteira</li><li>Cancele quando quiser</li></ul>
     <label class="f" id="a-namef"><span>Seu nome</span><input id="a-name" autocomplete="name" placeholder="Como devemos te chamar?"></label>
     <label class="f"><span>E-mail</span><input id="a-email" type="email" autocomplete="email" placeholder="voce@empresa.com.br"></label>
     <label class="f"><span>Senha</span><input id="a-pass" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
+    </div>
+    <div class="astep" id="a-step2" hidden>
+      <button type="button" class="back2" id="a-back">← Voltar</button>
+      <p class="hint" style="margin-top:-6px">Passo 2 de 2 · Seu perfil profissional. É assim que os clientes vão te encontrar.</p>
+      <div id="a-pro"></div>
+    </div>
     <p class="hint" id="a-err" role="alert" style="color:var(--err)"></p>
     <button class="pri" style="min-height:52px;font-size:16px" id="a-go">Começar teste grátis</button>
     <p class="aterms" id="a-terms">Ao criar a conta, você aceita os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>.</p>
@@ -170,7 +197,7 @@ body.app .toast{bottom:96px}
   <div class="dhead"><div><h1 id="d-hi">Seus projetos</h1><p>Cada pasta guarda um rótulo e todas as versões dele.</p></div><button class="pri" id="d-new">Novo projeto</button></div>
   <div class="banner" id="d-banner"></div>
   <div class="folders" id="folders"></div>
-  <div class="printcta"><div><strong>Linha pronta para imprimir?</strong><p>Fale com um produtor gráfico ou peça orçamento a uma gráfica indicada.</p></div><a class="btn" href="#producao">Ver produtores e gráficas</a></div>
+  <div class="printcta"><div><strong>Linha pronta para imprimir?</strong><p>Tire dúvidas com um designer, fale com um produtor gráfico ou peça orçamento a uma gráfica indicada.</p></div><a class="btn" href="#producao">Ver profissionais</a></div>
 </div></section>
 
 <!-- ===================== PLANO ===================== -->
@@ -216,7 +243,9 @@ body.app .toast{bottom:96px}
 .seg button{background:transparent;border-radius:999px;min-height:44px;padding:0 20px;color:var(--mute)}
 .seg button:hover{background:var(--hover);color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg span{font-weight:400;opacity:.65}
+.seg span[id]{font-weight:400;opacity:.65}
+@media(max-width:600px){.seg{display:flex}.seg button{flex:1 1 0;min-width:0;padding:0 8px;font-size:14px;white-space:nowrap}.seg button>span[id]{display:none}}
+#a-pro,#pe-pro{display:grid;gap:18px}
 .dirgrid .card2{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
 .dirgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .printcta{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border-radius:var(--r);padding:22px 24px;margin-bottom:56px}
@@ -224,10 +253,10 @@ body.app .toast{bottom:96px}
 .printcta p{color:var(--mute);margin-top:4px}
 </style>
 <section id="v-dir" hidden><div class="wrap">
-  <div class="dhead"><div><h1>Produtores e gráficas</h1><p>Profissionais indicados para levar seus rótulos à impressão.</p></div><span class="proto">Gráficas fictícias e conversas simuladas, só para o protótipo</span></div>
-  <div class="seg" role="group" aria-label="Mostrar"><button data-dtab="prod" aria-pressed="true">Produtores gráficos <span id="n-prod"></span></button><button data-dtab="graf" aria-pressed="false">Gráficas <span id="n-graf"></span></button></div>
+  <div class="dhead"><div><h1>Designers, produtores e gráficas</h1><p>Profissionais indicados para tirar dúvidas e levar seus rótulos à impressão.</p></div><span class="proto">Gráficas fictícias e conversas simuladas, só para o protótipo</span></div>
+  <div class="seg" role="group" aria-label="Mostrar"><button data-dtab="des" aria-pressed="true">Designers <span id="n-des"></span></button><button data-dtab="prod" aria-pressed="false"><span class="lg-only">Produtores gráficos</span><span class="sm-only">Produtores</span> <span id="n-prod"></span></button><button data-dtab="graf" aria-pressed="false">Gráficas <span id="n-graf"></span></button></div>
   <p class="hint" id="dir-hint" style="margin-bottom:16px"></p>
-  <div class="dirgrid" id="dir-prod"></div><div class="dirgrid" id="dir-graf" hidden></div>
+  <div class="dirgrid" id="dir-des"></div><div class="dirgrid" id="dir-prod" hidden></div><div class="dirgrid" id="dir-graf" hidden></div>
 </div></section>
 
 <section id="v-leg" hidden><div class="wrap" style="padding-bottom:64px"><div class="dhead"><div><h1>Guia de legislação</h1><p>O que a Anvisa e o Inmetro exigem nos rótulos de alimentos. O checklist e a tabela nutricional ficam dentro de cada projeto.</p></div><span class="proto">Guia de apoio: não substitui as normas nem um responsável técnico</span></div><div class="legwrap" id="gl-guide"></div></div></section>
@@ -257,6 +286,7 @@ body.app .toast{bottom:96px}
   <div class="stats" id="pp-stats"></div>
   <div class="mlist">
     <button class="mrow" id="open-prof"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i><span>Editar perfil<small>Foto e nome</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="mrow" id="open-pro" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></svg></i><span>Perfil profissional<small id="pp-prosub">Como você aparece no diretório</small></span></button>
     <a class="mrow" href="#plano"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></i><span>Plano e cobrança<small id="pp-plan"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#producao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10v7H7z"/></svg></i><span>Produtores e gráficas<small>Consultoria e orçamentos de impressão</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#legislacao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M14 3.5v5h5M8.5 14l2.2 2.2 4.8-4.7"/></svg></i><span>Guia de legislação<small>Lupa, tabela nutricional e medidas</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -633,7 +663,9 @@ body.app .toast{bottom:96px}
   </div>
   <!-- etapa: produção -->
   <style>
-  .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g);margin-bottom:var(--g)}
+  .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);margin-bottom:var(--g)}
+  @media(max-width:1000px) and (min-width:761px){.paths{grid-template-columns:repeat(2,minmax(0,1fr))}.paths .path:first-child{grid-column:1/-1}}
+  .sm-only{display:none}@media(max-width:600px){.sm-only{display:inline}.lg-only{display:none}}
   @media(max-width:760px){.paths{grid-template-columns:1fr}}
   .path{display:grid;gap:10px;justify-items:start;justify-content:stretch;text-align:left;padding:24px;border-radius:var(--r);background:var(--panel);border:1.5px solid transparent;min-height:0;font-weight:400;line-height:1.45}
   .path:hover{background:var(--hover)}
@@ -675,8 +707,9 @@ body.app .toast{bottom:96px}
   .slots{display:flex;gap:8px;flex-wrap:wrap}
   </style>
   <div class="wrap stepbody" data-pane="prod" hidden>
-    <div class="guide"><div><h2>Leve sua linha para a impressão</h2><p>Escolha como quer imprimir. Um produtor gráfico faz a consultoria e contrata as gráficas por você, ou você fala direto com uma gráfica indicada.</p></div><span class="proto">Gráficas fictícias e conversas simuladas, só para o protótipo</span></div>
+    <div class="guide"><div><h2>Leve sua linha para a impressão</h2><p>Antes de imprimir, tire dúvidas com um designer. Depois, escolha: um produtor gráfico faz a consultoria e contrata as gráficas por você, ou você fala direto com uma gráfica indicada.</p></div><span class="proto">Gráficas fictícias e conversas simuladas, só para o protótipo</span></div>
     <div class="paths" id="paths">
+      <button class="path" data-path="designer"><span class="pill">Antes de imprimir</span><b>Quero tirar dúvidas com um designer</b><span>Uma conversa para revisar as versões, a hierarquia e a legibilidade dos textos e o arquivo antes de mandar para a gráfica.</span></button>
       <button class="path" data-path="prod"><span class="pill">Mais tranquilo</span><b>Um produtor gráfico cuida de tudo</b><span>Consultoria de material e acabamento, orçamento com gráficas de confiança, prova de cor e acompanhamento até a entrega.</span></button>
       <button class="path" data-path="grafica"><span class="pill">Mais direto</span><b>Eu falo direto com a gráfica</b><span>Você escolhe uma gráfica indicada e pede o orçamento com as especificações do projeto já preenchidas.</span></button>
     </div>
@@ -724,6 +757,13 @@ dialog[open]{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
 #me{padding:0;background:var(--ink);color:var(--bg)}#me:hover{background:#f1efe9}
 .pop button{background:transparent;border-radius:14px}.pop button:hover{background:var(--field)}
 </style>
+<dialog id="dl-pro"><form class="dl" id="pro-f" method="dialog" novalidate>
+  <button class="x ghost" value="x" aria-label="Fechar" formnovalidate>×</button>
+  <h2>Perfil profissional</h2>
+  <div class="f"><span>Área</span><div class="ptypes" id="pe-ptype" role="group" aria-label="Área"><button type="button" data-ptype="designer">Designer gráfico</button><button type="button" data-ptype="produtor">Produtor gráfico</button><button type="button" data-ptype="grafica">Gráfica</button></div></div>
+  <div id="pe-pro"></div>
+  <div class="row" style="justify-content:flex-end"><button value="x" formnovalidate>Cancelar</button><button class="pri" id="pe-save" value="ok">Salvar</button></div>
+</form></dialog>
 <dialog id="dl-prof"><form class="dl" id="prof-f" method="dialog">
   <button class="x ghost" value="x" aria-label="Fechar" formnovalidate>×</button>
   <h2>Seu perfil</h2>
@@ -974,19 +1014,59 @@ $('#logout').onclick=()=>{APP.user=null;saveApp();P=null;go('#entrar')};
 
 let signin=false;
 $('#a-price').textContent=PRICE;$$('.pz').forEach(e=>e.textContent=PRICE);$('#pl-price').innerHTML=PRICE.replace('/mês','<small>/mês</small>');$('#pay-price').textContent=PRICE;
-$('#a-sw').onclick=()=>{signin=!signin;$('#a-title').textContent=signin?'Entre na sua conta':'Crie sua conta';$('#a-namef').hidden=signin;$('.perks',$('#authf')).hidden=signin;$('#a-go').textContent=signin?'Entrar':'Começar teste grátis';$('#a-q').textContent=signin?'Ainda não tem conta?':'Já tem conta?';$('#a-sw').textContent=signin?'Criar conta':'Entrar';$('#a-pass').autocomplete=signin?'current-password':'new-password'};
+$('#a-sw').onclick=()=>{signin=!signin;$('#a-kindf').hidden=signin;if(signin){$('#a-ptypef').hidden=true;$('#a-perks-pro').hidden=true}else setKind(akind);setTimeout(setAuthBtn);$('#a-title').textContent=signin?'Entre na sua conta':'Crie sua conta';$('#a-namef').hidden=signin;$('#a-perks').hidden=signin||akind==='pro';$('#a-go').textContent=signin?'Entrar':'Começar teste grátis';$('#a-q').textContent=signin?'Ainda não tem conta?':'Já tem conta?';$('#a-sw').textContent=signin?'Criar conta':'Entrar';$('#a-pass').autocomplete=signin?'current-password':'new-password'};
 $('#authf').onsubmit=async e=>{
   e.preventDefault();const name=$('#a-name').value.trim(),email=$('#a-email').value.trim(),pass=$('#a-pass').value;const err=$('#a-err');
   if(!signin&&!name)return err.textContent='Conte como podemos te chamar.';
   if(!/^\S+@\S+\.\S+$/.test(email))return err.textContent='Confira o e-mail.';
   if(pass.length<8)return err.textContent='A senha precisa ter pelo menos 8 caracteres.';
+  let pro=null;
+  if(!signin&&akind==='pro'){if(astep===1){err.textContent='';setAStep(2);return}pro=readPro('a',aptype,name);const pe=proErr(pro);if(pe){$('#a-err').textContent='';toast(pe);return}}
   err.textContent='';$('#a-pass').value='';
   const prev=APP.user;
   APP.user={name:name||prev?.name||email.split('@')[0],email,trialStart:prev?.email===email?prev.trialStart:Date.now(),plan:prev?.email===email?prev.plan:'trial'};
+  if(pro){APP.user.kind='pro';APP.user.pro=pro}else if(prev?.email===email&&prev.pro){APP.user.kind='pro';APP.user.pro=prev.pro}
   if(!APP.projects.length)await createDemo();
-  saveApp();go('#projetos');toast(signin?'Bem-vindo de volta.':'Conta criada. Seu teste de 7 dias começou.');
+  saveApp();if(pro){setAStep(1);setKind('marca')}go(pro?'#producao':'#projetos');toast(signin?'Bem-vindo de volta.':pro?`Conta profissional criada. ${pro.list?'Seu perfil já aparece no diretório.':'Seu perfil está oculto do diretório.'}`:'Conta criada. Seu teste de 7 dias começou.');if(pro)dirTab=PTYPES[pro.type].tab;
 };
 
+/* ============ conta profissional ============ */
+const PTYPES={designer:{label:'Designer gráfico',biz:'Nome do estúdio',bizOpt:true,tab:'des',tags:['Revisão de versões','Rótulos e embalagens','Identidade visual','Ilustração','Arquivo para gráfica','Legislação de rotulagem']},
+  produtor:{label:'Produtor gráfico',biz:'Nome da empresa',bizOpt:true,tab:'prod',tags:['Consultoria de material','Orçamento com gráficas','Prova de cor','Acompanhamento de impressão','Acabamentos especiais']},
+  grafica:{label:'Gráfica',biz:'Nome da gráfica',bizOpt:false,tab:'graf',tags:['BOPP','Papel couché','Papéis especiais','Bobina para rotuladora','Hot stamping','Verniz localizado','Relevo seco','Laminação fosca','Impressão digital','Grandes tiragens','Sleeve']}};
+let akind='marca',aptype='designer',astep=1,peType='designer';
+function proFields(px,d,type){const T=PTYPES[type];d=d||{};return `
+  <label class="f"><span>${T.biz}${T.bizOpt?' <em>(opcional)</em>':''}</span><input id="${px}-biz" value="${esc(d.biz||'')}" placeholder="${type==='grafica'?'Ex.: Gráfica Horizonte':'Como seu trabalho é conhecido'}"></label>
+  <div class="r2"><label class="f"><span>Cidade e estado</span><input id="${px}-city" value="${esc(d.city||'')}" placeholder="Belo Horizonte, MG"></label>
+  <label class="f"><span>WhatsApp <em>(para avisos de pedidos)</em></span><input id="${px}-wa" type="tel" inputmode="tel" value="${esc(d.wa||'')}" placeholder="(31) 90000-0000"></label></div>
+  <label class="f"><span>Site ou Instagram <em>(opcional)</em></span><input id="${px}-link" value="${esc(d.link||'')}" placeholder="@seuestudio ou seusite.com.br"></label>
+  <div class="f"><span>${type==='grafica'?'Materiais e acabamentos':'Especialidades'} <em>(escolha ao menos 1)</em></span><div class="tagsel" id="${px}-tags">${T.tags.map(t=>`<label class="fin"><input type="checkbox" value="${esc(t)}" ${(d.tags||[]).includes(t)?'checked':''}>${esc(t)}</label>`).join('')}</div></div>
+  ${type==='grafica'?`<div class="r2"><label class="f"><span>Tiragem mínima por versão</span><input id="${px}-min" type="number" min="1" inputmode="numeric" value="${esc(d.min||'')}" placeholder="1000"></label><label class="f"><span>Prazo médio (dias úteis)</span><input id="${px}-lead" type="number" min="1" inputmode="numeric" value="${esc(d.lead||'')}" placeholder="10"></label></div>`:''}
+  <label class="f"><span>Sobre ${type==='grafica'?'a gráfica':'você'} <em>(opcional)</em></span><textarea id="${px}-bio" maxlength="220" placeholder="${type==='grafica'?'O que vocês imprimem melhor, equipamentos, atendimento.':'Sua experiência e como você ajuda marcas de alimentos.'}">${esc(d.bio||'')}</textarea><small class="bioc" id="${px}-bioc">${(d.bio||'').length}/220</small></label>
+  <label class="fin" style="justify-self:start"><input type="checkbox" id="${px}-list" ${d.list===false?'':'checked'}>Aparecer no diretório de profissionais</label>
+  <div class="proprev"><span class="lab">Prévia do seu cartão</span><div id="${px}-prev"></div></div>`}
+function readPro(px,type,name){const v=id=>($('#'+px+'-'+id)?.value||'').trim();return{type,biz:v('biz'),city:v('city'),wa:v('wa'),link:v('link'),bio:v('bio'),min:v('min'),lead:v('lead'),tags:$$('#'+px+'-tags input:checked').map(i=>i.value),list:$('#'+px+'-list').checked,name}}
+function proPerson(pr,name){const T=PTYPES[pr.type];const disp=pr.type==='grafica'?(pr.biz||name):name;
+  return{id:'me',me:true,name:disp,role:pr.type==='grafica'?(pr.city||'Gráfica'):(T.label+(pr.biz?' · '+pr.biz:'')),city:pr.type==='grafica'?'':pr.city,c:'#6b5a8e',tags:pr.tags,bio:pr.bio,resp:'',min:pr.min?`A partir de ${Number(pr.min).toLocaleString('pt-BR')} rótulos por versão`:'Tiragem mínima a combinar',lead:pr.lead?`prazo médio de ${pr.lead} dias úteis`:'prazo a combinar'}}
+function proCardHTML(x,type){const av=APP.user?.photo&&x.me?`<span class="av"><img src="${APP.user.photo}" alt=""></span>`:pav(x);
+  const foot=`<div class="row" style="justify-content:space-between"><span class="hint">${x.me?'Assim os clientes veem você':esc(x.resp||'')}</span>${x.me?'<span class="youtag">Você</span>':''}</div>`;
+  if(type==='grafica')return `<div class="card2 pcard2"><div class="who">${av}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}</small></div></div>${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p>${esc(x.min)}, ${esc(x.lead)}.</p>${x.bio?`<p class="hint">${esc(x.bio)}</p>`:''}${foot}</div>`;
+  return `<div class="card2 pcard2"><div class="who">${av}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>${x.bio?`<p>${esc(x.bio)}</p>`:''}${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${foot}</div>`}
+function proPrev(px,type,name){const el=$('#'+px+'-prev');if(!el)return;el.innerHTML=proCardHTML(proPerson(readPro(px,type,name),name||'Seu nome'),type)}
+function mountPro(px,type,d,nameFn){const host=$('#'+px+'-pro');host.innerHTML=proFields(px,d,type);const upd=()=>{const b=$('#'+px+'-bio');$('#'+px+'-bioc').textContent=b.value.length+'/220';proPrev(px,type,nameFn())};host.oninput=upd;host.onchange=upd;upd()}
+function proErr(pr){if(pr.type==='grafica'&&!pr.biz)return 'Informe o nome da gráfica.';if(!pr.city)return 'Informe a cidade e o estado.';if(!pr.tags.length)return pr.type==='grafica'?'Escolha ao menos um material ou acabamento.':'Escolha ao menos uma especialidade.';return ''}
+function setKind(k){akind=k;$$('#a-kindf [data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===k)));$('#a-ptypef').hidden=k!=='pro';$('#a-perks').hidden=k==='pro';$('#a-perks-pro').hidden=k!=='pro';setAuthBtn()}
+function setPtype(t){aptype=t;$$('#a-ptype [data-ptype]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptype===t)))}
+function setAStep(n){astep=n;$('#a-step1').hidden=n!==1;$('#a-step2').hidden=n!==2;$('#a-title').textContent=n===2?PTYPES[aptype].label+': seu perfil':signin?'Entre na sua conta':'Crie sua conta';$('#a-q').parentElement.hidden=n===2;$('#a-terms').hidden=n===1&&akind==='pro'&&!signin;setAuthBtn();if(n===2){mountPro('a',aptype,null,()=>$('#a-name').value.trim());scrollTo({top:0,behavior:'smooth'})}}
+function setAuthBtn(){$('#a-go').textContent=signin?'Entrar':akind==='pro'?(astep===1?'Continuar':'Criar conta profissional'):'Começar teste grátis';$('#a-terms').hidden=!signin&&akind==='pro'&&astep===1}
+$('#a-kindf').onclick=e=>{const b=e.target.closest('[data-kind]');if(b)setKind(b.dataset.kind)};
+$('#a-ptype').onclick=e=>{const b=e.target.closest('[data-ptype]');if(b)setPtype(b.dataset.ptype)};
+$('#a-back').onclick=()=>setAStep(1);
+function openPro(){const u=APP.user;if(!u?.pro)return;peType=u.pro.type;const mt=()=>{$$('#pe-ptype [data-ptype]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptype===peType)));mountPro('pe',peType,u.pro,()=>u.name)};mt();
+  $('#pe-ptype').onclick=e=>{const b=e.target.closest('[data-ptype]');if(!b)return;u.pro={...readPro('pe',peType,u.name),type:b.dataset.ptype};peType=b.dataset.ptype;u.pro.tags=u.pro.tags.filter(t=>PTYPES[peType].tags.includes(t));mt()};$('#dl-pro').showModal()}
+$('#pro-f').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const pr=readPro('pe',peType,APP.user.name),er=proErr(pr);if(er){e.preventDefault();toast(er)}});
+$('#dl-pro').addEventListener('close',()=>{if($('#dl-pro').returnValue!=='ok')return;APP.user.pro=readPro('pe',peType,APP.user.name);saveApp();renderPerfil();toast('Perfil profissional atualizado.')});
+$('#open-pro').onclick=openPro;
 /* ============ plano ============ */
 function renderPlan(){
   const s=$('#pl-state'),b=$('#pl-bar');
@@ -1151,7 +1231,7 @@ async function openProject(id){
 }
 function renderPeople(){$('#pj-people').innerHTML=P.members.slice(0,4).map(m=>avHTML(m.name,m.email,`${m.name} · ${ROLE[m.role]}`)).join('')}
 $('#pj-name').oninput=e=>{P.name=e.target.value;touch()};
-function stepDone(s){return s==='rotulo'?!!P.base:s==='marcar'?P.layers.length+P.swaps.length>0:s==='var'?P.variants.length>1:s==='leg'?Object.values(P.legal?.checks||{}).filter(Boolean).length>=NCHECK:s==='mock'?!!P.mock?.done:s==='prod'?!!(P.prod?.hired||Object.keys(P.quotes||{}).length):false}
+function stepDone(s){return s==='rotulo'?!!P.base:s==='marcar'?P.layers.length+P.swaps.length>0:s==='var'?P.variants.length>1:s==='leg'?Object.values(P.legal?.checks||{}).filter(Boolean).length>=NCHECK:s==='mock'?!!P.mock?.done:s==='prod'?!!(P.prod?.hired||Object.keys(P.quotes||{}).length||P.des?.thread?.length):false}
 function goStep(s){
   if(s!=='rotulo'&&!P.base){toast('Envie o rótulo primeiro.');s='rotulo'}
   P.step=s;$$('#steps button').forEach(b=>{b.classList.toggle('cur',b.dataset.step===s);b.classList.toggle('done',stepDone(b.dataset.step));$('.ck',b).textContent=stepDone(b.dataset.step)?'✓':''});
@@ -1715,6 +1795,10 @@ const PRODUCERS=[
   {id:'alexandre',name:'Alexandre Fonseca',role:'Produtor gráfico',city:'',c:'#7a4b9a',tags:[],resp:'',bio:''},
   {id:'allan',name:'Allan Alves',role:'Produtor gráfico',city:'',c:'#2f6f8f',tags:[],resp:'',bio:''},
   {id:'pat',name:'Pat Castro',role:'Produção gráfica',city:'',c:'#a0602a',tags:[],resp:'',bio:''}];
+const DESIGNERS=[
+  {id:'filipe',name:'Filipe Silva',role:'Designer de embalagem · Olá Estúdio',city:'Belo Horizonte, MG',c:'#5d6e4c',tags:['Revisão das versões','Legibilidade e hierarquia','Arquivo para gráfica'],resp:'Responde em até 1 dia útil',bio:'Designer de identidade visual e embalagem, com foco em marcas de alimentos.',designer:true}];
+const person=id=>PRODUCERS.find(x=>x.id===id)||DESIGNERS.find(x=>x.id===id);
+const curT=()=>P.print?.path==='designer'?P.des:P.prod;
 const PRINTERS=[
   {id:'alveolo',name:'Gráfica Alvéolo',city:'Contagem, MG',c:'#3c7a5a',tags:['BOPP','Papel couché','Verniz localizado'],min:'A partir de 1.000 rótulos por versão',lead:'prazo médio de 10 dias úteis'},
   {id:'quinta',name:'Tipografia Quinta',city:'Belo Horizonte, MG',c:'#8a3b3b',tags:['Papéis especiais','Hot stamping','Relevo seco'],min:'A partir de 300 rótulos por versão',lead:'prazo médio de 15 dias úteis'},
@@ -1724,7 +1808,7 @@ const FINS=['Verniz localizado','Hot stamping','Relevo seco','Laminação fosca'
 const STAGES=['Consultoria','Orçamento com gráficas','Prova de cor','Impressão','Entrega'];
 const pav=x=>`<span class="av" style="background:${x.c};color:#fff">${esc(ini(x.name))}</span>`;
 const first=n=>String(n||'').split(' ')[0];
-function prodInit(){P.print||={path:null,qty:1000,size:'',mat:'',fin:[],due:'',city:''};P.prod||={id:null,thread:[],hired:false,stage:0};P.quotes||={}}
+function prodInit(){P.print||={path:null,qty:1000,size:'',mat:'',fin:[],due:'',city:''};P.prod||={id:null,thread:[],hired:false,stage:0};P.des||={id:null,thread:[]};P.quotes||={}}
 function renderProd(){
   prodInit();const pr=P.print;
   $$('#paths .path').forEach(b=>b.classList.toggle('sel',b.dataset.path===pr.path));
@@ -1739,12 +1823,21 @@ $('[data-pane="prod"] .speccol').addEventListener('input',e=>{const t=e.target,p
   else if(t.closest('#sp-fin'))pr.fin=$$('#sp-fin input:checked').map(i=>i.value);touch()});
 function prodOut(){
   const o=$('#prod-out'),pp=P.print.path;
-  if(!pp){o.innerHTML=`<div class="mkempty"><strong>Escolha um caminho acima</strong><span>Dá para trocar depois. As especificações ao lado valem para os dois.</span></div>`;return}
+  if(!pp){o.innerHTML=`<div class="mkempty"><strong>Escolha um caminho acima</strong><span>Dá para trocar depois. As especificações ao lado valem para todos os caminhos.</span></div>`;return}
   if(pp==='grafica'){o.innerHTML=PRINTERS.map(g=>{const q=P.quotes[g.id];return `<div class="card2 pcard2" style="animation:up .5s both">
     <div class="who">${pav(g)}<div><h3>${esc(g.name)}</h3><small>${esc(g.city)}</small></div></div>
     <div class="tags">${g.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><p>${esc(g.min)}, ${esc(g.lead)}.</p>
     ${q?.reply?`<div class="msg2">${esc(q.reply)}<small>${esc(g.name)}</small></div>`:''}
     <div class="row" style="justify-content:space-between">${q?`<span class="st8 ${q.reply?'ok':''}">${q.reply?'Respondeu':'Pedido enviado, aguardando resposta'}</span>`:'<span></span>'}<button class="${q?'':'pri'}" data-quote="${g.id}">${q?'Pedir de novo':'Pedir orçamento'}</button></div></div>`}).join('');return}
+  if(pp==='designer'){const d=person(P.des.id);
+    if(!d){o.innerHTML=`<div class="card2"><h3>Designers indicados</h3><p class="hint">Mande sua dúvida ou peça uma revisão das versões antes de imprimir.</p></div>`+DESIGNERS.map(x=>personCard(x,'talk')).join('');return}
+    o.innerHTML=`<div class="card2">
+    <div class="row" style="justify-content:space-between;align-items:start"><div class="who">${pav(d)}<div><h3>${esc(d.name)}</h3><small>${esc(d.role)}${d.city?' · '+esc(d.city):''}</small></div></div>${DESIGNERS.length>1?'<button class="mini" id="pr-switch">Trocar designer</button>':''}</div>
+    <div class="chat" id="chat">${P.des.thread.map(msgHTML).join('')}</div>
+    <div class="quick" id="quick"><button data-q="dq">Tirar uma dúvida</button><button data-q="drev">Pedir revisão das versões</button><button data-q="consult">Agendar uma conversa</button></div>
+    <div class="slots" id="slots" hidden></div>
+    <form class="row" id="chat-f" style="flex-wrap:nowrap"><input id="chat-t" placeholder="Escreva para ${esc(first(d.name))}" aria-label="Mensagem"><button class="mini">Enviar</button></form>
+  </div>`;const c=$('#chat');c.scrollTop=c.scrollHeight;return}
   const pr=PRODUCERS.find(x=>x.id===P.prod.id);
   if(!pr){o.innerHTML=`<div class="card2"><h3>Produtores indicados</h3><p class="hint">Converse antes de contratar. O primeiro papo é para entender o projeto e tirar dúvidas.</p></div>`+PRODUCERS.map(x=>`<div class="card2 pcard2" style="animation:up .5s both">
     <div class="who">${pav(x)}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>
@@ -1761,22 +1854,28 @@ function prodOut(){
   </div>`;
   const c=$('#chat');c.scrollTop=c.scrollHeight;
 }
+function personCard(x,act){return `<div class="card2 pcard2" style="animation:up .5s both"><div class="who">${pav(x)}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>${x.bio?`<p>${esc(x.bio)}</p>`:''}${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="row" style="justify-content:space-between"><span class="hint">${esc(x.resp)}</span><button class="pri" data-${act}="${x.id}">Conversar${act==='talk'?' com '+esc(first(x.name)):''}</button></div></div>`}
 function msgHTML(m){
   if(m.kind==='prop')return `<div class="prop"><h4>Proposta de produção completa</h4><ul><li>Consultoria de material e acabamento</li><li>Orçamento com três gráficas de confiança</li><li>Prova de cor antes de imprimir</li><li>Acompanhamento da impressão</li><li>Entrega em ${esc(P.print.city||'seu endereço')}</li></ul><p class="hint">O valor final é fechado depois dos orçamentos das gráficas. Nada é cobrado antes da sua aprovação.</p>${P.prod.hired?'<span class="st8 ok">Proposta aceita</span>':'<div class="row"><button class="pri" data-q="hire">Aceitar e contratar</button><button data-q="direct">Prefiro falar direto com a gráfica</button></div>'}</div>`;
-  return `<div class="msg2 ${m.from==='me'?'me':''}">${esc(m.t).replace(/\n/g,'<br>')}<small>${m.from==='me'?'Você':esc(PRODUCERS.find(x=>x.id===P.prod.id)?.name||'')} · ${new Date(m.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`;
+  return `<div class="msg2 ${m.from==='me'?'me':''}">${esc(m.t).replace(/\n/g,'<br>')}<small>${m.from==='me'?'Você':esc(person(curT().id)?.name||'')} · ${new Date(m.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`;
 }
-function pushMsg(m){P.prod.thread.push({...m,at:Date.now()});touch();const c=$('#chat');if(c){c.insertAdjacentHTML('beforeend',msgHTML(P.prod.thread.at(-1)));c.scrollTop=c.scrollHeight}}
+function pushMsg(m){const T=curT();T.thread.push({...m,at:Date.now()});touch();const c=$('#chat');if(c){c.insertAdjacentHTML('beforeend',msgHTML(T.thread.at(-1)));c.scrollTop=c.scrollHeight}}
 function reply(t,kind,ms=1100){const pid=P.id;setTimeout(()=>{if(!P||P.id!==pid)return;pushMsg({from:'pr',t,kind})},ms)}
-function openChat(id){prodInit();P.print.path='prod';const changed=P.prod.id!==id;P.prod.id=id;if(changed){P.prod.thread=[];P.prod.hired=false;P.prod.stage=0}
+function openChat(id){prodInit();const d=DESIGNERS.find(x=>x.id===id);
+  if(d){P.print.path='designer';const ch=P.des.id!==id;P.des.id=id;if(ch)P.des.thread=[];$$('#paths .path').forEach(x=>x.classList.toggle('sel',x.dataset.path==='designer'));prodOut();touch();
+    if(!P.des.thread.length)reply(`Oi, ${first(APP.user.name)}! Aqui é ${first(d.name)}, do Olá Estúdio. Vi o projeto “${P.name}” com ${P.variants.length} ${P.variants.length===1?'versão':'versões'}. Me conta sua dúvida, ou, se preferir, eu reviso as versões antes de você mandar para a gráfica.`,null,700);return}
+  P.print.path='prod';const changed=P.prod.id!==id;P.prod.id=id;if(changed){P.prod.thread=[];P.prod.hired=false;P.prod.stage=0}
   $$('#paths .path').forEach(x=>x.classList.toggle('sel',x.dataset.path==='prod'));prodOut();touch();
   if(!P.prod.thread.length){const pr=PRODUCERS.find(x=>x.id===id);reply(`Oi, ${first(APP.user.name)}! Aqui é ${first(pr.name)}. Vi o projeto “${P.name}” com ${P.variants.length} ${P.variants.length===1?'versão':'versões'}. Posso te ajudar a escolher material e acabamento e orçar com gráficas de confiança. Quer marcar uma consultoria rápida?`,null,700)}}
 function slotList(){const out=[];let d=new Date();while(out.length<6){d=new Date(d.getTime()+DAY);if(d.getDay()===0||d.getDay()===6)continue;for(const h of [10,15])out.push(new Date(d.getFullYear(),d.getMonth(),d.getDate(),h))}return out.slice(0,6)}
 $('#prod-out').addEventListener('click',e=>{
   const t=e.target.closest('[data-talk]');if(t){openChat(t.dataset.talk);return}
-  if(e.target.closest('#pr-switch')){P.prod.id=null;P.prod.thread=[];prodOut();touch();return}
+  if(e.target.closest('#pr-switch')){const T=curT();T.id=null;T.thread=[];prodOut();touch();return}
   const qb=e.target.closest('[data-quote]');if(qb){openQuote(qb.dataset.quote);return}
   const sl=e.target.closest('[data-slot]');if(sl){const d=new Date(+sl.dataset.slot);$('#slots').hidden=true;const s=d.toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'});pushMsg({from:'me',t:`Pode ser ${s}?`});reply(`Fechado, consultoria marcada para ${s}. Te mando o link da chamada por aqui. Enquanto isso, já vou olhando os arquivos e os mockups.`);return}
   const q=e.target.closest('[data-q]');if(!q)return;const k=q.dataset.q,pr=PRODUCERS.find(x=>x.id===P.prod.id);
+  if(k==='dq'){$('#chat-t').focus();$('#chat-t').placeholder='Escreva sua dúvida aqui';return}
+  if(k==='drev'){pushMsg({from:'me',t:`Pode revisar ${P.variants.length===1?'a versão':'as '+P.variants.length+' versões'} antes de eu imprimir? Resumo em PDF anexado.`});reply('Claro! Vou olhar alinhamento, hierarquia, legibilidade e as informações obrigatórias de cada versão. Te devolvo os comentários por aqui em até 1 dia útil.');return}
   if(k==='consult'){const s=$('#slots');s.hidden=!s.hidden;s.innerHTML=slotList().map(d=>`<button class="mini" data-slot="${d.getTime()}">${d.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</button>`).join('')}
   if(k==='spec'){pushMsg({from:'me',t:'Seguem as especificações do projeto:\n'+specLines().join('\n')+'\nResumo em PDF anexado.'});reply(P.print.mat?'Recebi, valeu! Com essas informações já consigo pedir orçamentos.':'Recebi! Ainda falta definir o material. Na consultoria eu te mostro amostras e a gente escolhe juntos.')}
   if(k==='prop'){pushMsg({from:'me',t:'Quero uma proposta para você cuidar de toda a impressão.'});reply('Claro! Segue a proposta. Depois do aceite, eu peço orçamento às gráficas e te mostro tudo por aqui antes de imprimir.','prop')}
@@ -1784,7 +1883,7 @@ $('#prod-out').addEventListener('click',e=>{
   if(k==='direct'){P.print.path='grafica';$$('#paths .path').forEach(x=>x.classList.toggle('sel',x.dataset.path==='grafica'));prodOut();touch()}
   if(k==='adv'){P.prod.stage=Math.min(STAGES.length,P.prod.stage+1);const msgs=['Consultoria feita! Pedi orçamento a três gráficas e te aviso quando chegarem.','Orçamentos recebidos. Recomendo a Tipografia Quinta pelo acabamento. Agora vou pedir a prova de cor.','Prova de cor aprovada. Liberei a impressão.','Impressão concluída, os rótulos já saíram para entrega.','Entregue! Confere tudo e me conta se ficou como esperado.'];prodOut();reply(msgs[P.prod.stage-1],null,600);touch()}
 });
-$('#prod-out').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='chat-f')return;const v=$('#chat-t').value.trim();if(!v)return;$('#chat-t').value='';pushMsg({from:'me',t:v});reply('Anotado! Te respondo com os detalhes em seguida.')});
+$('#prod-out').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='chat-f')return;const v=$('#chat-t').value.trim();if(!v)return;$('#chat-t').value='';pushMsg({from:'me',t:v});reply(P.print.path==='designer'?'Boa pergunta! Vou olhar o arquivo com calma e te respondo por aqui em seguida.':'Anotado! Te respondo com os detalhes em seguida.')});
 let quoteFor=null;
 function openQuote(id){prodInit();quoteFor=id;const g=PRINTERS.find(x=>x.id===id);$('#qt-name').textContent=g.name;$('#qt-spec').innerHTML=specLines().map(esc).join('<br>');
   $('#qt-msg').value=`Olá! Gostaria de um orçamento para a linha “${P.name}”. Fico à disposição para tirar dúvidas.`;$('#dl-quote').showModal()}
@@ -1795,20 +1894,23 @@ function stepMarks(){$$('#steps button').forEach(b=>{b.classList.toggle('done',s
 
 /* ============ diretório ============ */
 let pendingProd=null;
-let dirTab='prod';
-const DHINT={prod:'Profissionais que fazem a consultoria, orçam com várias gráficas e acompanham a impressão por você.',graf:'Gráficas indicadas para você pedir orçamento direto, com as especificações do projeto.'};
-function setDirTab(t){dirTab=t;$$('[data-dtab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dtab===t)));$('#dir-prod').hidden=t!=='prod';$('#dir-graf').hidden=t!=='graf';$('#dir-hint').textContent=DHINT[t];$$(`#dir-${t} .card2`).forEach((c,i)=>{c.style.animation='none';c.offsetWidth;c.style.animation='';c.style.animationDelay=(i*.12)+'s'})}
+let dirTab='des';
+const DHINT={des:'Designers para tirar dúvidas e revisar as versões antes de imprimir.',prod:'Profissionais que fazem a consultoria, orçam com várias gráficas e acompanham a impressão por você.',graf:'Gráficas indicadas para você pedir orçamento direto, com as especificações do projeto.'};
+function setDirTab(t){dirTab=t;$$('[data-dtab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dtab===t)));$('#dir-des').hidden=t!=='des';$('#dir-prod').hidden=t!=='prod';$('#dir-graf').hidden=t!=='graf';$('#dir-hint').textContent=DHINT[t];$$(`#dir-${t} .card2`).forEach((c,i)=>{c.style.animation='none';c.offsetWidth;c.style.animation='';c.style.animationDelay=(i*.12)+'s'})}
 $('#v-dir .seg').onclick=e=>{const b=e.target.closest('[data-dtab]');if(b&&b.dataset.dtab!==dirTab)setDirTab(b.dataset.dtab)};
 function renderDir(){
+  const me=APP.user?.pro?.list?APP.user.pro:null,mine=t=>me&&me.type===t?proCardHTML(proPerson(me,APP.user.name),t):'';
+  $('#dir-des').innerHTML=mine('designer')+DESIGNERS.map(x=>personCard(x,'dtalk')).join('');$('#n-des').textContent=DESIGNERS.length+(mine('designer')?1:0);
   $('#dir-prod').innerHTML=PRODUCERS.map(x=>`<div class="card2 pcard2"><div class="who">${pav(x)}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>${x.bio?`<p>${esc(x.bio)}</p>`:''}${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="row" style="justify-content:space-between"><span class="hint">${esc(x.resp)}</span><button class="pri" data-dtalk="${x.id}">Conversar</button></div></div>`).join('');
   $('#dir-graf').innerHTML=PRINTERS.map(g=>`<div class="card2 pcard2"><div class="who">${pav(g)}<div><h3>${esc(g.name)}</h3><small>${esc(g.city)}</small></div></div><div class="tags">${g.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><p>${esc(g.min)}, ${esc(g.lead)}.</p><div class="row" style="justify-content:flex-end"><button class="pri" data-dquote="${g.id}">Pedir orçamento</button></div></div>`).join('');
-  $('#n-prod').textContent=PRODUCERS.length;$('#n-graf').textContent=PRINTERS.length;setDirTab(dirTab);
+  if(mine('produtor'))$('#dir-prod').insertAdjacentHTML('afterbegin',mine('produtor'));if(mine('grafica'))$('#dir-graf').insertAdjacentHTML('afterbegin',mine('grafica'));
+  $('#n-prod').textContent=PRODUCERS.length+(mine('produtor')?1:0);$('#n-graf').textContent=PRINTERS.length+(mine('grafica')?1:0);setDirTab(dirTab);
 }
 $('#v-dir').addEventListener('click',e=>{const t=e.target.closest('[data-dtalk],[data-dquote]');if(!t)return;
   pickMode='prod';pendingProd=t.dataset.dtalk?{k:'talk',id:t.dataset.dtalk}:{k:'quote',id:t.dataset.dquote};
   if(!APP.projects.length){toast('Crie um projeto primeiro.');return}
   $('#pk-proj').innerHTML=APP.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  $('#pk-title').textContent=t.dataset.dtalk?'Conversar sobre qual projeto?':'Orçamento de qual projeto?';$('#dl-pick').showModal()});
+  $('#pk-title').textContent=t.dataset.dtalk?(DESIGNERS.some(d=>d.id===t.dataset.dtalk)?'Tirar dúvidas sobre qual projeto?':'Conversar sobre qual projeto?'):'Orçamento de qual projeto?';$('#dl-pick').showModal()});
 $('#dl-pick').addEventListener('close',()=>{if($('#dl-pick').returnValue!=='ok'){pendingProd=null;pendingLeg=null;return}const pid=$('#pk-proj').value;if(pickMode==='prod'){if(!pendingProd)return;pendingProd.pid=pid}else pendingLeg={pid,mode:pickMode,list:GL.slice()};go('#p-'+pid)});
 function applyPending(){if(!pendingProd||!P||P.id!==pendingProd.pid)return;const p=pendingProd;pendingProd=null;if(!P.base){toast('Esse projeto ainda não tem rótulo.');return}
   goStep('prod');if(p.k==='talk')openChat(p.id);else{P.print.path='grafica';renderProd();openQuote(p.id)}}
@@ -1996,7 +2098,7 @@ let pfPhoto=null;
 function pfDraw(){$('#pf-av').innerHTML=pfPhoto?`<img src="${pfPhoto}" alt="Sua foto">`:esc(ini($('#pf-name').value||APP.user.name));$('#pf-rm').hidden=!pfPhoto}
 function openProf(){pfPhoto=APP.user.photo||null;$('#pf-name').value=APP.user.name;$('#pf-email').value=APP.user.email;$('#pf-msg').textContent='JPG ou PNG. A foto é cortada em círculo automaticamente.';pfDraw();$('#dl-prof').showModal()}
 $('#open-prof').onclick=openProf;$('#pp-cam').onclick=openProf;$('#pp-av').onclick=openProf;$('#pp-av').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProf()}};
-function renderPerfil(){const u=APP.user;$('#pp-av').innerHTML=u.photo?`<img src="${u.photo}" alt="Sua foto">`:esc(ini(u.name));$('#pp-name').textContent=u.name;$('#pp-email').textContent=u.email;
+function renderPerfil(){const u=APP.user;$('#open-pro').hidden=!u.pro;if(u.pro)$('#pp-prosub').textContent=`${PTYPES[u.pro.type].label} · ${u.pro.list?'aparece no diretório':'oculto do diretório'}`;$('#pp-av').innerHTML=u.photo?`<img src="${u.photo}" alt="Sua foto">`:esc(ini(u.name));$('#pp-name').textContent=u.name;$('#pp-email').textContent=u.email;
   const t=$('#pp-trial');t.className=$('#trial').className;t.textContent=$('#trial').textContent;$('#pp-plan').textContent=isPro()?`Plano ativo · ${PRICE}`:daysLeft()>0?`Teste grátis: ${daysLeft()} ${daysLeft()===1?'dia':'dias'}`:'Teste encerrado';
   const nv=APP.projects.reduce((n,p)=>n+(p.count||0),0);$('#pp-stats').innerHTML=`<div><b>${APP.projects.length}</b><span>${APP.projects.length===1?'projeto':'projetos'}</span></div><div><b>${nv}</b><span>${nv===1?'versão':'versões'}</span></div><div><b>${credits()}</b><span>créditos</span></div>`}
 async function pfLoad(f){
