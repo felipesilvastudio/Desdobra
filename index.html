@@ -2,8 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Desdobra</title>
+<meta name="theme-color" content="#161514">
+<meta name="description" content="Desdobre o rótulo da sua marca em novas versões da linha.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Desdobra">
 <meta name="claude:search" content="Desdobra é um protótipo de app para desdobrar um rótulo em várias versões e ver a linha em mockups de pote, lata, garrafa ou caixa. Tem cadastro com teste grátis, plano de assinatura, pastas de projeto compartilháveis com permissões, comentários e um editor em etapas onde se envia o rótulo em PDF ou imagem, marca os textos, envia a fonte e troca cores. O app avisa quando uma variação sai do padrão da linha indica produtores gráficos e gráficas para imprimir e traz um checklist de legislação com lupa e tabela nutricional. escuro com blocos arredondados de pouco contraste, parecido com Suno ou Figma.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,12 +130,13 @@ body.app .toast{bottom:96px}
   <form class="aform" id="authf" novalidate>
     <span class="proto">Protótipo · nada sai do seu navegador e a senha não é guardada</span>
     <h2 id="a-title">Crie sua conta</h2>
-    <ul class="perks"><li>7 dias grátis, sem cartão para começar</li><li>Depois, <strong id="a-price"></strong> com cartão de crédito</li><li>Mockups com IA da linha inteira</li><li>Cancele quando quiser</li></ul>
+    <ul class="perks"><li>7 dias grátis, sem cartão para começar</li><li>Depois, <strong id="a-price"></strong> com cartão de crédito</li><li>Mockups realistas da linha inteira</li><li>Cancele quando quiser</li></ul>
     <label class="f" id="a-namef"><span>Seu nome</span><input id="a-name" autocomplete="name" placeholder="Como devemos te chamar?"></label>
     <label class="f"><span>E-mail</span><input id="a-email" type="email" autocomplete="email" placeholder="voce@empresa.com.br"></label>
     <label class="f"><span>Senha</span><input id="a-pass" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
-    <p class="hint" id="a-err" role="alert" style="color:var(--acc2)"></p>
+    <p class="hint" id="a-err" role="alert" style="color:var(--err)"></p>
     <button class="pri" style="min-height:52px;font-size:16px" id="a-go">Começar teste grátis</button>
+    <p class="aterms" id="a-terms">Ao criar a conta, você aceita os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>.</p>
     <p class="hint"><span id="a-q">Já tem conta?</span> <button type="button" class="swl" id="a-sw">Entrar</button></p>
   </form>
 </section>
@@ -250,8 +260,83 @@ body.app .toast{bottom:96px}
     <a class="mrow" href="#plano"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></i><span>Plano e cobrança<small id="pp-plan"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#producao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10v7H7z"/></svg></i><span>Produtores e gráficas<small>Consultoria e orçamentos de impressão</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#legislacao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M14 3.5v5h5M8.5 14l2.2 2.2 4.8-4.7"/></svg></i><span>Guia de legislação<small>Lupa, tabela nutricional e medidas</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="mrow" href="#termos"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9v-5z"/><path d="m9 12 2 2 4-4"/></svg></i><span>Termos e privacidade</span></a>
     <button class="mrow danger" id="logout"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l-4-4 4-4M6 12h10"/></svg></i><span>Sair</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
+</div></section>
+<!-- ===================== TERMOS E PRIVACIDADE ===================== -->
+<style>
+#v-legal .wrap{max-width:780px;padding-block:32px 120px}
+.legal h1{font-size:clamp(30px,5vw,44px);margin:12px 0 6px}
+.legal .upd{color:var(--mute);font-size:14px;margin-bottom:28px}
+.legal h2{font-size:20px;margin:32px 0 10px}
+.legal p,.legal li{color:#cfccc4;font-size:16px;line-height:1.65}
+.legal p+p{margin-top:10px}
+.legal ul{padding-left:20px;margin:8px 0}.legal li+li{margin-top:6px}
+.legal a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--mute)}
+.legal .ph{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:0 6px}
+.legal .lgtabs{display:flex;gap:6px;background:var(--panel);border-radius:999px;padding:6px;width:fit-content;margin-top:8px}
+.legal .lgtabs a{text-decoration:none;padding:10px 16px;border-radius:999px;color:var(--mute);font-weight:600;font-size:15px}
+.legal .lgtabs a[aria-current=page]{background:var(--field);color:var(--ink)}
+.legal .back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;font-size:15px}
+.aterms{font-size:13px;color:var(--mute);line-height:1.5}.aterms a{color:var(--ink);text-underline-offset:2px;text-decoration-color:var(--mute)}
+</style>
+<section id="v-legal" hidden><div class="wrap legal">
+  <a class="back" id="lg-back" href="#projetos">← Voltar</a>
+  <nav class="lgtabs" aria-label="Documentos"><a href="#termos" data-lg="termos">Termos de uso</a><a href="#privacidade" data-lg="privacidade">Privacidade</a></nav>
+  <article data-doc="termos">
+    <h1>Termos de uso</h1>
+    <p class="upd">Última atualização: <span class="lg-date"></span></p>
+    <p>Estes termos valem para quem usa o Desdobra, ferramenta on-line para criar variações de rótulos de alimentos. O Desdobra é oferecido por <span class="lg-razao"></span>, CNPJ <span class="lg-cnpj"></span> (“Olá Estúdio”, “nós”). Ao criar uma conta, você concorda com estes termos e com a <a href="#privacidade">Política de privacidade</a>.</p>
+    <h2>1. O que o Desdobra faz</h2>
+    <p>O Desdobra permite enviar um rótulo já criado, marcar o que muda entre as versões da linha (sabor, cores, textos), gerar essas versões, conferir alertas de padrão e de legislação, gerar mockups e um resumo em PDF, e entrar em contato com produtores gráficos e gráficas.</p>
+    <h2>2. Conta</h2>
+    <ul><li>Para usar o Desdobra é preciso criar uma conta com nome, e-mail e senha, ou entrar com uma conta Google.</li><li>Você é responsável por manter a senha em segurança e pelo que for feito na sua conta.</li><li>A conta é pessoal. Para trabalhar em equipe, use o compartilhamento de projetos.</li></ul>
+    <h2>3. Teste grátis e assinatura</h2>
+    <ul><li>Novas contas têm <strong>7 dias de teste grátis</strong>, sem precisar de cartão.</li><li>Depois do teste, o uso continua com a assinatura de <strong class="lg-price"></strong>, cobrada no cartão de crédito todo mês, pelo Mercado Pago.</li><li>Você pode cancelar quando quiser, pelo app ou pelo Mercado Pago. O cancelamento vale a partir do próximo ciclo: o acesso continua até o fim do mês já pago.</li><li>Pelo Código de Defesa do Consumidor (art. 49), você pode desistir da assinatura em até 7 dias depois da primeira cobrança e receber o valor de volta. Para isso, escreva para <a class="lg-mail"></a>.</li><li>Se o preço mudar, avisamos por e-mail com pelo menos 30 dias de antecedência.</li><li>Se o pagamento falhar, a conta fica bloqueada para novas edições, mas os projetos continuam guardados.</li></ul>
+    <h2>4. Seus rótulos e arquivos</h2>
+    <ul><li>Os rótulos, fontes, textos e imagens que você envia continuam sendo seus (ou de quem tem os direitos sobre eles). Não usamos esse material para nada além de fazer o Desdobra funcionar para você.</li><li>Ao enviar um rótulo, você declara que tem o direito de usá-lo e de criar variações dele, inclusive em relação ao designer ou estúdio que o criou e às fontes usadas.</li><li>Arquivos de fonte enviados ficam disponíveis só nos seus projetos. Confira se a licença da fonte permite esse uso.</li><li>Você é responsável pelo conteúdo final das versões, inclusive informações nutricionais, ingredientes e alegações.</li></ul>
+    <h2>5. Guia de legislação e alertas</h2>
+    <p>O guia de legislação, o checklist, a lupa “alto em”, a tabela nutricional e os alertas de padrão são ferramentas de apoio. Eles não substituem a leitura das normas (Anvisa, Inmetro e outras), um responsável técnico nem a aprovação final da arte. As normas mudam: confira sempre a versão em vigor antes de imprimir.</p>
+    <h2>6. Produtores gráficos e gráficas</h2>
+    <p>Os produtores gráficos e as gráficas indicados no Desdobra são profissionais e empresas independentes. Orçamentos, prazos, contratos, pagamentos e a qualidade da impressão são combinados diretamente entre você e eles.</p>
+    <h2>7. Compartilhamento</h2>
+    <p>Ao compartilhar um projeto, você escolhe quem pode ver, comentar ou editar, ou se o projeto fica aberto a qualquer pessoa com o link. Você é responsável por com quem compartilha.</p>
+    <h2>8. Uso aceitável</h2>
+    <p>Não é permitido usar o Desdobra para violar direitos de terceiros (marcas, desenhos, fontes), enviar conteúdo ilegal, tentar acessar contas ou dados de outras pessoas, ou sobrecarregar o serviço. Podemos suspender contas que fizerem isso.</p>
+    <h2>9. Disponibilidade e responsabilidade</h2>
+    <p>Trabalhamos para manter o Desdobra no ar e os seus dados seguros, mas o serviço pode ter interrupções para manutenção ou por falhas de terceiros. Recomendamos guardar os arquivos finais (PDF e imagens) fora do app. Não respondemos por prejuízos causados por erros em artes aprovadas e impressas sem a conferência indicada no item 5.</p>
+    <h2>10. Encerramento da conta</h2>
+    <p>Você pode pedir a exclusão da conta a qualquer momento. Os projetos são apagados em até 30 dias, exceto dados que a lei obriga a guardar (por exemplo, registros de cobrança).</p>
+    <h2>11. Mudanças nestes termos</h2>
+    <p>Se estes termos mudarem de forma importante, avisamos por e-mail ou dentro do app antes de a mudança valer.</p>
+    <h2>12. Contato e foro</h2>
+    <p>Dúvidas: <a class="lg-mail"></a>. Fica eleito o foro da comarca do domicílio do consumidor, conforme o Código de Defesa do Consumidor.</p>
+  </article>
+  <article data-doc="privacidade">
+    <h1>Política de privacidade</h1>
+    <p class="upd">Última atualização: <span class="lg-date"></span></p>
+    <p>Esta política explica quais dados o Desdobra coleta, para quê e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). O controlador dos dados é <span class="lg-razao"></span>, CNPJ <span class="lg-cnpj"></span>. Encarregado (contato para assuntos de dados): <span class="lg-dpo"></span>, <a class="lg-mail"></a>.</p>
+    <h2>1. Dados que coletamos</h2>
+    <ul><li><strong>Conta:</strong> nome, e-mail, foto de perfil (se você enviar) e senha (guardada de forma criptografada pelo nosso provedor de login; nós não temos acesso a ela).</li><li><strong>Projetos:</strong> rótulos, fontes, imagens, textos, cores, valores nutricionais, comentários e configurações que você cria no app.</li><li><strong>Compartilhamento:</strong> e-mails das pessoas que você convida para um projeto.</li><li><strong>Assinatura:</strong> situação do plano e histórico de cobranças. Os dados do cartão são informados direto ao Mercado Pago e não passam pelo Desdobra.</li><li><strong>Uso técnico:</strong> registros de acesso (data, hora e endereço IP), guardados por 6 meses como exige o Marco Civil da Internet.</li></ul>
+    <h2>2. Para que usamos</h2>
+    <ul><li>Criar e manter sua conta e seus projetos (execução de contrato).</li><li>Cobrar a assinatura e emitir comprovantes (execução de contrato e obrigação legal).</li><li>Enviar avisos sobre o teste, a cobrança, a segurança e mudanças no serviço.</li><li>Corrigir erros e melhorar o app (legítimo interesse).</li></ul>
+    <p>Não vendemos seus dados e não usamos seus rótulos para treinar inteligência artificial.</p>
+    <h2>3. Com quem compartilhamos</h2>
+    <ul><li><strong>Supabase:</strong> hospeda o login, o banco de dados e os arquivos. Os servidores podem ficar fora do Brasil; a transferência segue as garantias do art. 33 da LGPD.</li><li><strong>Mercado Pago:</strong> processa os pagamentos.</li><li><strong>GitHub Pages:</strong> hospeda o site do app.</li><li><strong>Pessoas que você convida</strong> para um projeto, conforme a permissão que você der.</li><li><strong>Produtores e gráficas</strong>, apenas quando você mesmo entra em contato ou envia um projeto a eles.</li><li>Autoridades, quando houver ordem judicial ou obrigação legal.</li></ul>
+    <h2>4. Por quanto tempo guardamos</h2>
+    <p>Enquanto a conta existir. Depois do pedido de exclusão, apagamos os projetos em até 30 dias. Registros de cobrança e de acesso são guardados pelo prazo que a lei exige.</p>
+    <h2>5. Seus direitos</h2>
+    <p>Você pode, a qualquer momento: confirmar se tratamos seus dados, acessar e baixar uma cópia, corrigir dados, pedir a exclusão, revogar consentimentos e saber com quem compartilhamos. Basta escrever para <a class="lg-mail"></a>. Respondemos em até 15 dias. Você também pode falar com a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+    <h2>6. Armazenamento no navegador</h2>
+    <p>O app guarda no seu navegador a sessão de login e preferências (como o fundo da prévia), para funcionar mais rápido. Não usamos cookies de publicidade nem de rastreamento.</p>
+    <h2>7. Segurança</h2>
+    <p>Os dados trafegam com criptografia (HTTPS) e cada conta só acessa os próprios projetos e os que foram compartilhados com ela. Se acontecer um incidente de segurança que possa te afetar, avisamos você e a ANPD.</p>
+    <h2>8. Menores de idade</h2>
+    <p>O Desdobra é feito para empresas e profissionais e não é destinado a menores de 18 anos.</p>
+    <h2>9. Mudanças nesta política</h2>
+    <p>Avisamos por e-mail ou no app quando houver mudança importante.</p>
+  </article>
 </div></section>
 <!-- ===================== PROJETO / EDITOR ===================== -->
 <style>
@@ -850,6 +935,20 @@ const MESA={cinza:'Mesa cinza (neutra)',clara:'Mesa clara',escura:'Mesa escura'}
 function setMesa(m){if(!MESA[m])m='cinza';document.documentElement.dataset.mesa=m;try{localStorage.setItem('desdobra-mesa',m)}catch(e){}$$('.mesa button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 ['#stage','#big'].forEach(id=>{const el=$(id);if(!el)return;const d=document.createElement('div');d.className='mesa';d.setAttribute('role','group');d.setAttribute('aria-label','Fundo da prévia');d.innerHTML=Object.entries(MESA).map(([k,v])=>`<button type="button" data-m="${k}" aria-label="${v}" title="${v}"></button>`).join('');d.onclick=e=>{const b=e.target.closest('[data-m]');if(b){e.stopPropagation();setMesa(b.dataset.m)}};['pointerdown','mousedown'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));el.appendChild(d)});
 let _m='cinza';try{_m=localStorage.getItem('desdobra-mesa')||'cinza'}catch(e){}setMesa(_m);
+/* ============ termos e privacidade ============ */
+const LEGAL={razao:'',cnpj:'',dpo:'Filipe Silva',email:'filipesilvaawork@gmail.com',date:'23 de dezembro de 2026'};
+function renderLegal(doc){
+  const ph=t=>`<span class="ph">${t}</span>`;
+  $$('.lg-razao').forEach(e=>e.innerHTML=LEGAL.razao?esc(LEGAL.razao):ph('[razão social]'));
+  $$('.lg-cnpj').forEach(e=>e.innerHTML=LEGAL.cnpj?esc(LEGAL.cnpj):ph('[CNPJ]'));
+  $$('.lg-dpo').forEach(e=>e.textContent=LEGAL.dpo);
+  $$('.lg-mail').forEach(e=>{e.href='mailto:'+LEGAL.email;e.textContent=LEGAL.email});
+  $$('.lg-date').forEach(e=>e.textContent=LEGAL.date);
+  $$('.lg-price').forEach(e=>e.textContent=PRICE);
+  $$('#v-legal [data-doc]').forEach(a=>a.hidden=a.dataset.doc!==doc);
+  $$('#v-legal [data-lg]').forEach(a=>a.dataset.lg===doc?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#lg-back').href=APP.user?'#perfil':'#entrar';$('#lg-back').textContent=APP.user?'← Voltar ao perfil':'← Voltar ao cadastro';
+}
 /* ============ armazenamento ============ */
 const mem=new Map();
 const DB=(()=>{let p;const open=()=>p||=new Promise((ok,no)=>{try{const r=indexedDB.open('ola-desdobrador',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
@@ -1935,7 +2034,8 @@ async function fanArt(){
 }
 async function route(){
   const h=location.hash;
-  $$('#v-auth,#v-dash,#v-plan,#v-proj,#v-dir,#v-leg,#v-perfil').forEach(s=>s.hidden=true);
+  $$('#v-auth,#v-dash,#v-plan,#v-proj,#v-dir,#v-leg,#v-perfil,#v-legal').forEach(s=>s.hidden=true);
+  if(h==='#termos'||h==='#privacidade'){document.body.classList.toggle('app',!!APP.user);if(P&&P.members){await persist()}P=null;renderTop();$('#bnav').hidden=!APP.user;$('#v-legal').hidden=false;renderLegal(h.slice(1));return}
   document.body.classList.toggle('app',!!APP.user);$('#bnav').hidden=!APP.user;
   const nk=h.startsWith('#p-')||!h||h==='#projetos'||h==='#entrar'?'projetos':h.slice(1);$$('#bnav a').forEach(a=>a.dataset.nav===nk?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#top-av').classList.toggle('cur',h==='#perfil'||h==='#plano');
   if(!APP.user){$('#v-auth').hidden=false;renderTop();fanArt();return}
@@ -1955,6 +2055,7 @@ $('#nav-new').onclick=()=>openNew();
 $('#nav-mock').onclick=()=>{const m=APP.projects.slice().sort((a,b)=>b.updated-a.updated)[0];if(!m){toast('Crie um projeto primeiro.');return}if(P&&P.id===m.id&&!$('#v-proj').hidden){goStep('mock');scrollTo({top:0,behavior:'smooth'});return}pendingStep='mock';location.hash='#p-'+m.id};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claudeusercontent|claude\.ai/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 document.fonts?.ready?.then(()=>{if(P&&P.step==='var')renderVar()});
 }
 </script>
