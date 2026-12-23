@@ -145,7 +145,7 @@ body.app .toast{bottom:96px}
     <div class="fan" id="fan"></div>
   </div>
   <form class="aform" id="authf" novalidate>
-    <span class="proto">Protótipo · nada sai do seu navegador e a senha não é guardada</span>
+    <span class="proto" id="a-proto">Protótipo · nada sai do seu navegador e a senha não é guardada</span>
     <h2 id="a-title">Crie sua conta</h2>
     <div class="astep" id="a-step1">
     <div class="kind" id="a-kindf" role="group" aria-label="Tipo de conta"><button type="button" data-kind="marca" aria-pressed="true"><b>Tenho uma marca</b><span>Quero desdobrar meus rótulos</span></button><button type="button" data-kind="pro" aria-pressed="false"><b>Sou profissional</b><span>Designer, produtor gráfico ou gráfica</span></button></div>
@@ -162,6 +162,7 @@ body.app .toast{bottom:96px}
       <div id="a-pro"></div>
     </div>
     <p class="hint" id="a-err" role="alert" style="color:var(--err)"></p>
+    <label class="check aterms" id="a-sharef"><input type="checkbox" id="a-share">Deixar o Olá Estúdio ver meus projetos para ajudar a melhorar o app. Dá para mudar em cada projeto.</label>
     <button class="pri" style="min-height:52px;font-size:16px" id="a-go">Começar teste grátis</button>
     <p class="aterms" id="a-terms">Ao criar a conta, você aceita os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>.</p>
     <p class="hint"><span id="a-q">Já tem conta?</span> <button type="button" class="swl" id="a-sw">Entrar</button></p>
@@ -290,9 +291,27 @@ body.app .toast{bottom:96px}
     <a class="mrow" href="#plano"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></i><span>Plano e cobrança<small id="pp-plan"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#producao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10v7H7z"/></svg></i><span>Produtores e gráficas<small>Consultoria e orçamentos de impressão</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="mrow" hidden href="#legislacao"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M14 3.5v5h5M8.5 14l2.2 2.2 4.8-4.7"/></svg></i><span>Guia de legislação<small>Lupa, tabela nutricional e medidas</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="mrow" href="#admin" id="open-adm" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span>Painel do Olá Estúdio<small>Usuários e projetos compartilhados</small></span></a>
     <a class="mrow" href="#termos"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9v-5z"/><path d="m9 12 2 2 4-4"/></svg></i><span>Termos e privacidade</span></a>
     <button class="mrow danger" id="logout"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l-4-4 4-4M6 12h10"/></svg></i><span>Sair</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
+</div></section>
+<!-- ===================== PAINEL ADMIN ===================== -->
+<style>
+.admstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);margin:8px 0 28px}
+@media(max-width:700px){.admstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.admstats div{background:var(--panel);border-radius:var(--r);padding:20px}
+.admstats b{display:block;font:700 34px/1 "Familjen Grotesk",sans-serif}.admstats span{color:var(--mute);font-size:14px}
+.admtbl{width:100%;border-collapse:collapse;font-size:14px}
+.admtbl th{color:var(--mute);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.admtbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.admtbl small{display:block;color:var(--mute)}
+.admwrap{background:var(--panel);border-radius:var(--r);overflow:auto;margin-bottom:32px}
+#v-admin h2{font-size:22px;margin:0 0 12px}
+</style>
+<section id="v-admin" hidden><div class="wrap" style="padding-bottom:120px">
+  <div class="dhead"><div><h1>Painel do Olá Estúdio</h1><p>Quem está usando o Desdobra e os projetos que as pessoas autorizaram você a ver.</p></div></div>
+  <div id="adm-body"></div>
 </div></section>
 <!-- ===================== TERMOS E PRIVACIDADE ===================== -->
 <style>
@@ -350,16 +369,16 @@ body.app .toast{bottom:96px}
     <h2>1. Dados que coletamos</h2>
     <ul><li><strong>Conta:</strong> nome, e-mail, foto de perfil (se você enviar) e senha (guardada de forma criptografada pelo nosso provedor de login; nós não temos acesso a ela).</li><li><strong>Projetos:</strong> rótulos, fontes, imagens, textos, cores, valores nutricionais, comentários e configurações que você cria no app.</li><li><strong>Compartilhamento:</strong> e-mails das pessoas que você convida para um projeto.</li><li><strong>Assinatura:</strong> situação do plano e histórico de cobranças. Os dados do cartão são informados direto ao Mercado Pago e não passam pelo Desdobra.</li><li><strong>Uso técnico:</strong> registros de acesso (data, hora e endereço IP), guardados por 6 meses como exige o Marco Civil da Internet.</li></ul>
     <h2>2. Para que usamos</h2>
-    <ul><li>Criar e manter sua conta e seus projetos (execução de contrato).</li><li>Cobrar a assinatura e emitir comprovantes (execução de contrato e obrigação legal).</li><li>Enviar avisos sobre o teste, a cobrança, a segurança e mudanças no serviço.</li><li>Corrigir erros e melhorar o app (legítimo interesse).</li></ul>
+    <ul><li>Criar e manter sua conta e seus projetos (execução de contrato).</li><li>Cobrar a assinatura e emitir comprovantes (execução de contrato e obrigação legal).</li><li>Enviar avisos sobre o teste, a cobrança, a segurança e mudanças no serviço.</li><li>Corrigir erros e melhorar o app (legítimo interesse) e, nos projetos que você autorizar, dar feedback sobre o uso (consentimento).</li></ul>
     <p>Não vendemos seus dados e não usamos seus rótulos para treinar inteligência artificial.</p>
     <h2>3. Com quem compartilhamos</h2>
-    <ul><li><strong>Supabase:</strong> hospeda o login, o banco de dados e os arquivos. Os servidores podem ficar fora do Brasil; a transferência segue as garantias do art. 33 da LGPD.</li><li><strong>Mercado Pago:</strong> processa os pagamentos.</li><li><strong>GitHub Pages:</strong> hospeda o site do app.</li><li><strong>Pessoas que você convida</strong> para um projeto, conforme a permissão que você der.</li><li><strong>Produtores e gráficas</strong>, apenas quando você mesmo entra em contato ou envia um projeto a eles.</li><li>Autoridades, quando houver ordem judicial ou obrigação legal.</li></ul>
+    <ul><li><strong>Supabase:</strong> hospeda o login, o banco de dados e os arquivos. Os servidores podem ficar fora do Brasil; a transferência segue as garantias do art. 33 da LGPD.</li><li><strong>Mercado Pago:</strong> processa os pagamentos.</li><li><strong>GitHub Pages:</strong> hospeda o site do app.</li><li><strong>Equipe do Olá Estúdio:</strong> só abre um projeto se você marcar “Permitir que o Olá Estúdio veja este projeto”, para dar feedback e melhorar o app. Sem essa marcação, a equipe vê apenas seu nome, e-mail, datas de acesso e quantos projetos você tem.</li><li><strong>Pessoas que você convida</strong> para um projeto, conforme a permissão que você der.</li><li><strong>Produtores e gráficas</strong>, apenas quando você mesmo entra em contato ou envia um projeto a eles.</li><li>Autoridades, quando houver ordem judicial ou obrigação legal.</li></ul>
     <h2>4. Por quanto tempo guardamos</h2>
     <p>Enquanto a conta existir. Depois do pedido de exclusão, apagamos os projetos em até 30 dias. Registros de cobrança e de acesso são guardados pelo prazo que a lei exige.</p>
     <h2>5. Seus direitos</h2>
     <p>Você pode, a qualquer momento: confirmar se tratamos seus dados, acessar e baixar uma cópia, corrigir dados, pedir a exclusão, revogar consentimentos e saber com quem compartilhamos. Basta escrever para <a class="lg-mail"></a>. Respondemos em até 15 dias. Você também pode falar com a Autoridade Nacional de Proteção de Dados (ANPD).</p>
     <h2>6. Armazenamento no navegador</h2>
-    <p>O app guarda no seu navegador a sessão de login e preferências (como o fundo da prévia), para funcionar mais rápido. Não usamos cookies de publicidade nem de rastreamento.</p>
+    <p>O app guarda no seu navegador a sessão de login, uma cópia dos seus projetos e preferências (como o fundo da prévia), para funcionar mais rápido e sem internet. Não usamos cookies de publicidade nem de rastreamento.</p>
     <h2>7. Segurança</h2>
     <p>Os dados trafegam com criptografia (HTTPS) e cada conta só acessa os próprios projetos e os que foram compartilhados com ela. Se acontecer um incidente de segurança que possa te afetar, avisamos você e a ANPD.</p>
     <h2>8. Menores de idade</h2>
@@ -391,7 +410,7 @@ body.app .toast{bottom:96px}
 </style>
 <section id="v-proj" hidden>
   <div class="wrap phead">
-    <div class="pname"><a href="#projetos" class="btn mini ghost" aria-label="Voltar aos projetos">←</a><input id="pj-name" aria-label="Nome do projeto"></div>
+    <div class="pname"><a href="#projetos" class="btn mini ghost" aria-label="Voltar aos projetos">←</a><input id="pj-name" aria-label="Nome do projeto"><span class="proto" id="pj-ro" hidden></span></div>
     <div class="pact"><div class="stack" id="pj-people"></div><button id="pj-share">Compartilhar</button></div>
   </div>
   <div class="wrap"><nav class="steps" id="steps" aria-label="Etapas">
@@ -810,6 +829,7 @@ dialog[open]{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
     <label class="check" style="font-size:15px;font-weight:600"><input type="checkbox" id="sh-pub">Link público: qualquer pessoa com o link</label>
     <div class="row" id="sh-pubrow"><select id="sh-pubrole" style="width:auto"><option value="view">Pode ver</option><option value="comment">Pode comentar</option><option value="edit">Pode editar</option></select><button class="mini" id="sh-copy">Copiar link</button></div>
   </div>
+  <div class="linkbox" id="sh-fbbox"><label class="check" style="font-size:15px;font-weight:600"><input type="checkbox" id="sh-fb">Permitir que o Olá Estúdio veja este projeto</label><p class="hint" style="margin-top:6px">Só para dar feedback e melhorar o Desdobra. Você pode desmarcar quando quiser.</p></div>
   <span class="proto">Protótipo: convites e link são simulados</span>
 </div></dialog>
 
@@ -975,6 +995,23 @@ const MESA={cinza:'Mesa cinza (neutra)',clara:'Mesa clara',escura:'Mesa escura'}
 function setMesa(m){if(!MESA[m])m='cinza';document.documentElement.dataset.mesa=m;try{localStorage.setItem('desdobra-mesa',m)}catch(e){}$$('.mesa button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 ['#stage','#big'].forEach(id=>{const el=$(id);if(!el)return;const d=document.createElement('div');d.className='mesa';d.setAttribute('role','group');d.setAttribute('aria-label','Fundo da prévia');d.innerHTML=Object.entries(MESA).map(([k,v])=>`<button type="button" data-m="${k}" aria-label="${v}" title="${v}"></button>`).join('');d.onclick=e=>{const b=e.target.closest('[data-m]');if(b){e.stopPropagation();setMesa(b.dataset.m)}};['pointerdown','mousedown'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));el.appendChild(d)});
 let _m='cinza';try{_m=localStorage.getItem('desdobra-mesa')||'cinza'}catch(e){}setMesa(_m);
+/* ============ painel do admin ============ */
+let ADM_USERS={};
+async function renderAdmin(){const o=$('#adm-body');
+  if(!sb||!APP.user?.isAdmin){o.innerHTML='<div class="card2"><p class="hint">Este painel aparece para o administrador quando o Desdobra está ligado à nuvem.</p></div>';return}
+  o.innerHTML='<p class="hint">Carregando…</p>';
+  const [u,pj]=await Promise.all([sb.rpc('admin_users'),sb.from('projects').select('id,owner,name,count,warn,thumb,updated_at').eq('share_feedback',true).order('updated_at',{ascending:false})]);
+  if(u.error||pj.error){console.error(u.error||pj.error);o.innerHTML='<div class="card2"><p class="hint">Não foi possível carregar o painel agora.</p></div>';return}
+  const us=u.data||[],ps=pj.data||[];ADM_USERS=Object.fromEntries(us.map(x=>[x.id,x]));
+  const d=t=>t?new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'–';
+  const week=us.filter(x=>Date.now()-new Date(x.last_seen).getTime()<7*DAY).length,total=us.reduce((n,x)=>n+Number(x.projects||0),0);
+  o.innerHTML=`<div class="admstats"><div><b>${us.length}</b><span>${us.length===1?'pessoa cadastrada':'pessoas cadastradas'}</span></div><div><b>${week}</b><span>ativas nos últimos 7 dias</span></div><div><b>${total}</b><span>projetos no total</span></div><div><b>${ps.length}</b><span>compartilhados com você</span></div></div>
+  <h2>Projetos compartilhados com você</h2>
+  ${ps.length?`<div class="folders" id="adm-proj">${ps.map(p=>`<button class="fold" data-adm="${esc(p.owner)}|${esc(p.id)}"><div class="th">${p.thumb?`<img src="${p.thumb}" alt="">`:FOLDER}${p.warn?`<span class="wbadge">${p.warn} ${p.warn===1?'alerta':'alertas'}</span>`:''}</div><div class="mt"><strong>${esc(p.name||'Sem nome')}</strong><div class="sub"><span>${esc(ADM_USERS[p.owner]?.name||'')} · ${p.count} ${p.count===1?'versão':'versões'} · ${d(p.updated_at)}</span></div></div></button>`).join('')}</div>`:'<div class="card2" style="margin-bottom:32px"><p class="hint">Ninguém compartilhou projetos ainda. Peça aos seus amigos para marcar “Permitir que o Olá Estúdio veja este projeto” em Compartilhar.</p></div>'}
+  <h2 style="margin-top:32px">Pessoas</h2>
+  <div class="admwrap"><table class="admtbl"><thead><tr><th>Nome</th><th>Tipo</th><th>Entrou</th><th>Último acesso</th><th>Projetos</th></tr></thead><tbody>${us.map(x=>`<tr><td>${esc(x.name||'')}<small>${esc(x.email||'')}</small></td><td>${x.kind==='pro'?'Profissional':'Marca'}</td><td>${d(x.created_at)}</td><td>${d(x.last_seen)}</td><td>${x.projects}${Number(x.shared)?` <small>${x.shared} compartilhado${x.shared>1?'s':''}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+$('#adm-body').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const [owner,id]=b.dataset.adm.split('|');toast('Abrindo o projeto…');
+  try{const p=await Cloud.fetch(id,owner);p.ro=true;p.roOwner=ADM_USERS[owner]?.name||'';ADMV.set(id,p);P=null;location.hash='#p-'+id}catch(ex){console.error(ex);toast('Não foi possível abrir este projeto.')}});
 /* ============ termos e privacidade ============ */
 const LEGAL={razao:'',cnpj:'',dpo:'Filipe Silva',email:'filipesilvaawork@gmail.com',date:'23 de dezembro de 2026'};
 function renderLegal(doc){
@@ -1010,11 +1047,11 @@ function renderTop(){
   t.textContent=isPro()?'Plano ativo':daysLeft()>0?`Teste grátis: ${daysLeft()} ${daysLeft()===1?'dia':'dias'}`:'Teste encerrado';
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go}const c=e.target.closest('[data-close]');if(c)c.closest('dialog')?.close()});
-$('#logout').onclick=()=>{APP.user=null;saveApp();P=null;go('#entrar')};
+$('#logout').onclick=async()=>{$('#a-share').checked=false;if(sb){await Cloud.signOut();APP.projects=[];APP.sample2=false}APP.user=null;saveApp();P=null;go('#entrar')};
 
 let signin=false;
 $('#a-price').textContent=PRICE;$$('.pz').forEach(e=>e.textContent=PRICE);$('#pl-price').innerHTML=PRICE.replace('/mês','<small>/mês</small>');$('#pay-price').textContent=PRICE;
-$('#a-sw').onclick=()=>{signin=!signin;$('#a-kindf').hidden=signin;if(signin){$('#a-ptypef').hidden=true;$('#a-perks-pro').hidden=true}else setKind(akind);setTimeout(setAuthBtn);$('#a-title').textContent=signin?'Entre na sua conta':'Crie sua conta';$('#a-namef').hidden=signin;$('#a-perks').hidden=signin||akind==='pro';$('#a-go').textContent=signin?'Entrar':'Começar teste grátis';$('#a-q').textContent=signin?'Ainda não tem conta?':'Já tem conta?';$('#a-sw').textContent=signin?'Criar conta':'Entrar';$('#a-pass').autocomplete=signin?'current-password':'new-password'};
+$('#a-sw').onclick=()=>{signin=!signin;$('#a-sharef').hidden=signin||!sb;$('#a-kindf').hidden=signin;if(signin){$('#a-ptypef').hidden=true;$('#a-perks-pro').hidden=true}else setKind(akind);setTimeout(setAuthBtn);$('#a-title').textContent=signin?'Entre na sua conta':'Crie sua conta';$('#a-namef').hidden=signin;$('#a-perks').hidden=signin||akind==='pro';$('#a-go').textContent=signin?'Entrar':'Começar teste grátis';$('#a-q').textContent=signin?'Ainda não tem conta?':'Já tem conta?';$('#a-sw').textContent=signin?'Criar conta':'Entrar';$('#a-pass').autocomplete=signin?'current-password':'new-password'};
 $('#authf').onsubmit=async e=>{
   e.preventDefault();const name=$('#a-name').value.trim(),email=$('#a-email').value.trim(),pass=$('#a-pass').value;const err=$('#a-err');
   if(!signin&&!name)return err.textContent='Conte como podemos te chamar.';
@@ -1022,14 +1059,78 @@ $('#authf').onsubmit=async e=>{
   if(pass.length<8)return err.textContent='A senha precisa ter pelo menos 8 caracteres.';
   let pro=null;
   if(!signin&&akind==='pro'){if(astep===1){err.textContent='';setAStep(2);return}pro=readPro('a',aptype,name);const pe=proErr(pro);if(pe){$('#a-err').textContent='';toast(pe);return}}
+  if(sb){const btn=$('#a-go');btn.disabled=true;err.textContent='';
+    try{
+      if(signin){const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await Cloud.load(data.user)}
+      else{const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,kind:pro?'pro':'marca',pro,share_feedback:$('#a-share').checked},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+        if(!data.session){$('#a-pass').value='';if(pro){setAStep(1);setKind('marca')}if(!signin)$('#a-sw').click();$('#a-email').value=email;err.textContent='';toast(`Enviamos um link de confirmação para ${email}. Confirme e depois entre aqui.`);return}
+        await Cloud.load(data.user);if(pro){APP.user.pro=pro;APP.user.kind='pro';await Cloud.savePro()}}
+    }catch(ex){console.error(ex);err.textContent=authMsg(ex);return}finally{btn.disabled=false}
+    $('#a-pass').value='';if(!APP.projects.length)await createDemo();saveApp();Cloud.syncUp();
+    if(pro){setAStep(1);setKind('marca');dirTab=PTYPES[pro.type].tab}
+    go(pro?'#producao':'#projetos');toast(signin?'Bem-vindo de volta.':pro?'Conta profissional criada.':'Conta criada. Seu teste de 7 dias começou.');return}
   err.textContent='';$('#a-pass').value='';
   const prev=APP.user;
-  APP.user={name:name||prev?.name||email.split('@')[0],email,trialStart:prev?.email===email?prev.trialStart:Date.now(),plan:prev?.email===email?prev.plan:'trial'};
+  APP.user={name:name||prev?.name||email.split('@')[0],email,trialStart:prev?.email===email?prev.trialStart:Date.now(),plan:prev?.email===email?prev.plan:'trial',share:prev?.email===email?!!prev.share:$('#a-share').checked};
   if(pro){APP.user.kind='pro';APP.user.pro=pro}else if(prev?.email===email&&prev.pro){APP.user.kind='pro';APP.user.pro=prev.pro}
   if(!APP.projects.length)await createDemo();
   saveApp();if(pro){setAStep(1);setKind('marca')}go(pro?'#producao':'#projetos');toast(signin?'Bem-vindo de volta.':pro?`Conta profissional criada. ${pro.list?'Seu perfil já aparece no diretório.':'Seu perfil está oculto do diretório.'}`:'Conta criada. Seu teste de 7 dias começou.');if(pro)dirTab=PTYPES[pro.type].tab;
 };
 
+/* ============ nuvem (Supabase) ============ */
+// Preencha com os dados do projeto no Supabase (Project Settings > API). A chave publishable/anon é pública por natureza.
+const SB_URL='',SB_KEY='';
+const CLOUD=!!(SB_URL&&SB_KEY);
+let sb=null,cloudWarned=false,CLOUD_PROS=[];
+const ADMV=new Map();
+const Cloud={
+  saveT:{},
+  async init(){
+    if(!window.supabase)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    sb=window.supabase.createClient(SB_URL,SB_KEY);
+    $('#a-proto').textContent='Seus projetos ficam salvos na sua conta e abrem em qualquer aparelho';
+    const {data}=await sb.auth.getSession();
+    if(data?.session)await Cloud.load(data.session.user);else{if(APP.user&&!APP.user.id)APP.legacy={email:APP.user.email,plan:APP.user.plan,credits:APP.user.credits};APP.user=null;saveApp()}
+  },
+  async load(u){
+    const {data:pr}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+    const leg=!!(APP.legacy&&APP.legacy.email===u.email);const local=APP.user&&APP.user.id===u.id?APP.user:leg?{...APP.legacy,id:u.id}:{};
+    APP.user={id:u.id,email:u.email,name:pr?.name||u.user_metadata?.name||u.email.split('@')[0],kind:pr?.kind||'marca',share:!!pr?.share_feedback,isAdmin:!!pr?.is_admin,
+      trialStart:pr?.trial_start?new Date(pr.trial_start).getTime():Date.now(),plan:pr?.plan==='pro'?'pro':(local.plan||'trial')};
+    if(pr?.photo)APP.user.photo=pr.photo;if(pr?.pro)APP.user.pro=pr.pro;if(local.credits!=null)APP.user.credits=local.credits;
+    const {data:rows}=await sb.from('projects').select('id,name,count,warn,thumb,share_feedback,updated_at').eq('owner',u.id);
+    const lm=new Map((local.id?APP.projects:[]).map(m=>[m.id,m]));
+    const list=(rows||[]).map(r=>{const t=new Date(r.updated_at).getTime();return{...(lm.get(r.id)||{}),id:r.id,name:r.name,count:r.count,warn:r.warn,thumb:r.thumb||'',updated:t,remote:t}});
+    for(const m of lm.values())if(!list.some(x=>x.id===m.id))list.push(m);
+    APP.projects=list;APP.sample2=APP.sample2&&!!local.id||list.length>0;if(leg)delete APP.legacy;saveApp();
+    sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',u.id).then(()=>{},()=>{});
+  },
+  queue(p,m){if(!sb||!p||p.ro||!APP.user?.id)return;clearTimeout(this.saveT[p.id]);this.saveT[p.id]=setTimeout(()=>this.save(p,m),1500)},
+  async save(p,m){
+    if(!sb||!APP.user?.id||p.ro)return;
+    try{
+      const up=await sb.storage.from('projects').upload(`${APP.user.id}/${p.id}.json`,new Blob([JSON.stringify(p)],{type:'application/json'}),{upsert:true,contentType:'application/json'});if(up.error)throw up.error;
+      const r=await sb.from('projects').upsert({id:p.id,owner:APP.user.id,name:p.name,count:p.variants.length,warn:m?.warn||0,thumb:m?.thumb||null,share_feedback:!!p.feedback,updated_at:new Date(p.updated||Date.now()).toISOString()});if(r.error)throw r.error;
+      const mm=APP.projects.find(x=>x.id===p.id);if(mm){mm.remote=p.updated;saveApp()}cloudWarned=false;
+    }catch(e){console.error(e);if(!cloudWarned){cloudWarned=true;toast('Não deu para salvar na nuvem agora. Seu trabalho continua salvo neste aparelho.')}}
+  },
+  async syncUp(){if(!sb||!APP.user?.id)return;for(const m of APP.projects.slice()){if(m.remote)continue;const p=await DB.get(m.id);if(p)await this.save(p,m)}},
+  async fetch(id,owner){const {data,error}=await sb.storage.from('projects').download(`${owner||APP.user.id}/${id}.json`);if(error)throw error;return JSON.parse(await data.text())},
+  async saveProfile(){if(!sb||!APP.user?.id)return;const u=APP.user;const r=await sb.from('profiles').update({name:u.name,photo:u.photo||null,share_feedback:!!u.share}).eq('id',u.id);if(r.error)console.error(r.error);if(u.pro)await this.savePro()},
+  async savePro(){if(!sb||!APP.user?.id)return;const u=APP.user,pr=u.pro;
+    const r=await sb.from('profiles').update({kind:pr?'pro':'marca',pro:pr||null}).eq('id',u.id);if(r.error)console.error(r.error);
+    if(pr){const d=await sb.from('pro_directory').upsert({id:u.id,name:u.name,photo:u.photo||null,type:pr.type,biz:pr.biz,city:pr.city,link:pr.link,tags:pr.tags,bio:pr.bio,min:pr.min,lead:pr.lead,listed:pr.list!==false,updated_at:new Date().toISOString()});if(d.error)console.error(d.error)}},
+  async pros(){if(!sb||!APP.user?.id)return[];const {data,error}=await sb.from('pro_directory').select('*').eq('listed',true).neq('id',APP.user.id);if(error){console.error(error);return[]}return data||[]},
+  async signOut(){try{await sb?.auth.signOut()}catch(_){}}
+};
+function authMsg(e){const m=String(e?.message||e||'');
+  if(/invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+  if(/already registered|already been registered/i.test(m))return 'Já existe uma conta com esse e-mail. Toque em Entrar.';
+  if(/not confirmed/i.test(m))return 'Confirme seu e-mail pelo link que enviamos e tente de novo.';
+  if(/password/i.test(m))return 'Escolha uma senha mais forte, com pelo menos 8 caracteres.';
+  if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Espere um minuto e tente de novo.';
+  return 'Não foi possível conectar agora. Tente de novo em instantes.'}
+const linkURL=l=>{l=String(l||'').trim();if(!l)return '';if(l[0]==='@')return 'https://instagram.com/'+l.slice(1);return /^https?:\/\//.test(l)?l:'https://'+l};
 /* ============ conta profissional ============ */
 const PTYPES={designer:{label:'Designer gráfico',biz:'Nome do estúdio',bizOpt:true,tab:'des',tags:['Revisão de versões','Rótulos e embalagens','Identidade visual','Ilustração','Arquivo para gráfica','Legislação de rotulagem']},
   produtor:{label:'Produtor gráfico',biz:'Nome da empresa',bizOpt:true,tab:'prod',tags:['Consultoria de material','Orçamento com gráficas','Prova de cor','Acompanhamento de impressão','Acabamentos especiais']},
@@ -1048,8 +1149,11 @@ function proFields(px,d,type){const T=PTYPES[type];d=d||{};return `
 function readPro(px,type,name){const v=id=>($('#'+px+'-'+id)?.value||'').trim();return{type,biz:v('biz'),city:v('city'),wa:v('wa'),link:v('link'),bio:v('bio'),min:v('min'),lead:v('lead'),tags:$$('#'+px+'-tags input:checked').map(i=>i.value),list:$('#'+px+'-list').checked,name}}
 function proPerson(pr,name){const T=PTYPES[pr.type];const disp=pr.type==='grafica'?(pr.biz||name):name;
   return{id:'me',me:true,name:disp,role:pr.type==='grafica'?(pr.city||'Gráfica'):(T.label+(pr.biz?' · '+pr.biz:'')),city:pr.type==='grafica'?'':pr.city,c:'#6b5a8e',tags:pr.tags,bio:pr.bio,resp:'',min:pr.min?`A partir de ${Number(pr.min).toLocaleString('pt-BR')} rótulos por versão`:'Tiragem mínima a combinar',lead:pr.lead?`prazo médio de ${pr.lead} dias úteis`:'prazo a combinar'}}
-function proCardHTML(x,type){const av=APP.user?.photo&&x.me?`<span class="av"><img src="${APP.user.photo}" alt=""></span>`:pav(x);
-  const foot=`<div class="row" style="justify-content:space-between"><span class="hint">${x.me?'Assim os clientes veem você':esc(x.resp||'')}</span>${x.me?'<span class="youtag">Você</span>':''}</div>`;
+function remoteCard(r){const x={id:r.id,name:r.type==='grafica'?(r.biz||r.name):r.name,role:r.type==='grafica'?(r.city||'Gráfica'):(PTYPES[r.type]?.label||'')+(r.biz?' · '+r.biz:''),city:r.type==='grafica'?'':r.city,c:'#4f6b78',tags:r.tags||[],bio:r.bio,photo:r.photo,link:r.link,
+    min:r.min?`A partir de ${Number(r.min).toLocaleString('pt-BR')} rótulos por versão`:'Tiragem mínima a combinar',lead:r.lead?`prazo médio de ${r.lead} dias úteis`:'prazo a combinar'};return proCardHTML(x,r.type)}
+function proCardHTML(x,type){const ph=x.me?APP.user?.photo:x.photo;const av=ph?`<span class="av"><img src="${esc(ph)}" alt=""></span>`:pav(x);
+  const lk=!x.me&&x.link?`<a class="btn pri" href="${esc(linkURL(x.link))}" target="_blank" rel="noopener">Ver trabalho</a>`:'';
+  const foot=`<div class="row" style="justify-content:space-between"><span class="hint">${x.me?'Assim os clientes veem você':esc(x.resp||'Profissional cadastrado')}</span>${x.me?'<span class="youtag">Você</span>':lk}</div>`;
   if(type==='grafica')return `<div class="card2 pcard2"><div class="who">${av}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}</small></div></div>${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p>${esc(x.min)}, ${esc(x.lead)}.</p>${x.bio?`<p class="hint">${esc(x.bio)}</p>`:''}${foot}</div>`;
   return `<div class="card2 pcard2"><div class="who">${av}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>${x.bio?`<p>${esc(x.bio)}</p>`:''}${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${foot}</div>`}
 function proPrev(px,type,name){const el=$('#'+px+'-prev');if(!el)return;el.innerHTML=proCardHTML(proPerson(readPro(px,type,name),name||'Seu nome'),type)}
@@ -1065,7 +1169,7 @@ $('#a-back').onclick=()=>setAStep(1);
 function openPro(){const u=APP.user;if(!u?.pro)return;peType=u.pro.type;const mt=()=>{$$('#pe-ptype [data-ptype]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptype===peType)));mountPro('pe',peType,u.pro,()=>u.name)};mt();
   $('#pe-ptype').onclick=e=>{const b=e.target.closest('[data-ptype]');if(!b)return;u.pro={...readPro('pe',peType,u.name),type:b.dataset.ptype};peType=b.dataset.ptype;u.pro.tags=u.pro.tags.filter(t=>PTYPES[peType].tags.includes(t));mt()};$('#dl-pro').showModal()}
 $('#pro-f').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const pr=readPro('pe',peType,APP.user.name),er=proErr(pr);if(er){e.preventDefault();toast(er)}});
-$('#dl-pro').addEventListener('close',()=>{if($('#dl-pro').returnValue!=='ok')return;APP.user.pro=readPro('pe',peType,APP.user.name);saveApp();renderPerfil();toast('Perfil profissional atualizado.')});
+$('#dl-pro').addEventListener('close',()=>{if($('#dl-pro').returnValue!=='ok')return;APP.user.pro=readPro('pe',peType,APP.user.name);saveApp();renderPerfil();Cloud.savePro();toast('Perfil profissional atualizado.')});
 $('#open-pro').onclick=openPro;
 /* ============ plano ============ */
 function renderPlan(){
@@ -1097,7 +1201,7 @@ $('#dl-new').addEventListener('close',async()=>{if($('#dl-new').returnValue!=='o
 
 /* ============ modelo de projeto ============ */
 function blankProject(name){return{id:uid(),name,base:null,fonts:[],layers:[],swaps:[],variants:[{id:uid(),name:'Versão 1',texts:{},colors:{},swap:{},notes:''}],active:0,
-  members:[{name:APP.user.name,email:APP.user.email,role:'owner'}],link:{on:false,role:'view'},comments:{},updated:Date.now(),step:'rotulo'}}
+  members:[{name:APP.user.name,email:APP.user.email,role:'owner'}],feedback:!!APP.user.share,link:{on:false,role:'view'},comments:{},updated:Date.now(),step:'rotulo'}}
 function meta(p){const m=APP.projects.find(x=>x.id===p.id)||{};return{...m,id:p.id,name:p.name,updated:p.updated,count:p.variants.length,people:p.members.length,avs:p.members.slice(0,3).map(x=>({n:x.name,e:x.email})),warn:m.warn||0,thumb:m.thumb||''}}
 const DEMO=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
 <rect width="1200" height="800" fill="#f4ede2"/><rect width="1200" height="236" fill="#d63a2f"/>
@@ -1219,13 +1323,15 @@ function checks(v){
 /* ============ abrir projeto ============ */
 let saveT=0;
 function touch(){P.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(persist,500)}
-async function persist(){if(!P)return;await DB.set(P.id,P);const m=meta(P);m.warn=P.variants.reduce((n,v)=>n+checks(v).length,0);try{const c=document.createElement('canvas');renderTo(c,cur(),Math.min(1,520/Math.max(W,H)));m.thumb=c.toDataURL('image/jpeg',.8)}catch(_){}const i=APP.projects.findIndex(x=>x.id===P.id);if(i>=0)APP.projects[i]=m;else APP.projects.push(m);saveApp()}
+async function persist(){if(!P||P.ro)return;await DB.set(P.id,P);const m=meta(P);m.warn=P.variants.reduce((n,v)=>n+checks(v).length,0);try{const c=document.createElement('canvas');renderTo(c,cur(),Math.min(1,520/Math.max(W,H)));m.thumb=c.toDataURL('image/jpeg',.8)}catch(_){}const i=APP.projects.findIndex(x=>x.id===P.id);if(i>=0)APP.projects[i]=m;else APP.projects.push(m);saveApp();Cloud.queue(P,m)}
 async function openProject(id){
-  const p=await DB.get(id);if(!p){toast('Projeto não encontrado.');location.hash='#projetos';return}
+  let p=ADMV.get(id)||await DB.get(id);
+  if(sb&&!ADMV.has(id)){const m=APP.projects.find(x=>x.id===id);if(m?.remote&&(!p||(p.updated||0)<m.remote)){try{p=await Cloud.fetch(id);await DB.set(id,p)}catch(e){console.error(e)}}}
+  if(!p){toast('Projeto não encontrado.');location.hash='#projetos';return}
   P=p;sel=null;HIST.length=0;pdfDoc=null;
   for(const f of P.fonts){try{await regFont(f.name,f.src)}catch(_){}}
   if(P.base)await setBaseImage();
-  $('#pj-name').value=P.name;renderPeople();
+  $('#pj-name').value=P.name;$('#pj-name').readOnly=!!P.ro;$('#pj-ro').hidden=!P.ro;$('#pj-ro').textContent=P.ro?`Somente leitura · projeto de ${P.roOwner||'outro usuário'}`:'';renderPeople();
   goStep(P.step||'rotulo');
   if(blocked())$('#dl-wall').showModal();
 }
@@ -1903,8 +2009,12 @@ function renderDir(){
   $('#dir-des').innerHTML=mine('designer')+DESIGNERS.map(x=>personCard(x,'dtalk')).join('');$('#n-des').textContent=DESIGNERS.length+(mine('designer')?1:0);
   $('#dir-prod').innerHTML=PRODUCERS.map(x=>`<div class="card2 pcard2"><div class="who">${pav(x)}<div><h3>${esc(x.name)}</h3><small>${esc(x.role)}${x.city?' · '+esc(x.city):''}</small></div></div>${x.bio?`<p>${esc(x.bio)}</p>`:''}${x.tags.length?`<div class="tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="row" style="justify-content:space-between"><span class="hint">${esc(x.resp)}</span><button class="pri" data-dtalk="${x.id}">Conversar</button></div></div>`).join('');
   $('#dir-graf').innerHTML=PRINTERS.map(g=>`<div class="card2 pcard2"><div class="who">${pav(g)}<div><h3>${esc(g.name)}</h3><small>${esc(g.city)}</small></div></div><div class="tags">${g.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><p>${esc(g.min)}, ${esc(g.lead)}.</p><div class="row" style="justify-content:flex-end"><button class="pri" data-dquote="${g.id}">Pedir orçamento</button></div></div>`).join('');
+  const rem=t=>CLOUD_PROS.filter(r=>r.type===t).map(r=>remoteCard(r)).join('');
+  $('#dir-des').insertAdjacentHTML('beforeend',rem('designer'));$('#dir-prod').insertAdjacentHTML('beforeend',rem('produtor'));$('#dir-graf').insertAdjacentHTML('beforeend',rem('grafica'));
+  const nr=t=>CLOUD_PROS.filter(r=>r.type===t).length;$('#n-des').textContent=Number($('#n-des').textContent)+nr('designer');
   if(mine('produtor'))$('#dir-prod').insertAdjacentHTML('afterbegin',mine('produtor'));if(mine('grafica'))$('#dir-graf').insertAdjacentHTML('afterbegin',mine('grafica'));
-  $('#n-prod').textContent=PRODUCERS.length+(mine('produtor')?1:0);$('#n-graf').textContent=PRINTERS.length+(mine('grafica')?1:0);setDirTab(dirTab);
+  $('#n-prod').textContent=PRODUCERS.length+(mine('produtor')?1:0)+nr('produtor');$('#n-graf').textContent=PRINTERS.length+(mine('grafica')?1:0)+nr('grafica');setDirTab(dirTab);
+  if(sb&&!renderDir.busy){renderDir.busy=true;Cloud.pros().then(l=>{const ch=JSON.stringify(l)!==JSON.stringify(CLOUD_PROS);CLOUD_PROS=l;renderDir.busy=false;if(ch&&!$('#v-dir').hidden)renderDir()})}
 }
 $('#v-dir').addEventListener('click',e=>{const t=e.target.closest('[data-dtalk],[data-dquote]');if(!t)return;
   pickMode='prod';pendingProd=t.dataset.dtalk?{k:'talk',id:t.dataset.dtalk}:{k:'quote',id:t.dataset.dquote};
@@ -2075,8 +2185,10 @@ function applyLeg(){if(!pendingLeg||!P||P.id!==pendingLeg.pid)return;const p=pen
 function openShare(){$('#sh-name').textContent=P.name;renderShare();$('#dl-share').showModal()}
 function renderShare(){
   $('#sh-list').innerHTML=P.members.map((m,i)=>`<div class="mem">${avHTML(m.name,m.email)}<div><strong>${esc(m.name)}${m.email===APP.user.email?' (você)':''}</strong><small>${esc(m.email)}</small></div>${m.role==='owner'?`<span class="hint">Proprietário</span>`:`<select data-mi="${i}" aria-label="Permissão de ${esc(m.name)}">${['edit','comment','view'].map(r=>`<option value="${r}" ${r===m.role?'selected':''}>${ROLE[r]}</option>`).join('')}<option value="x">Remover acesso</option></select>`}</div>`).join('');
+  $('#sh-fbbox').hidden=!sb;$('#sh-fb').checked=!!P.feedback;$('#sh-fb').disabled=!!P.ro;
   $('#sh-pub').checked=P.link.on;$('#sh-pubrow').hidden=!P.link.on;$('#sh-pubrole').value=P.link.role;
 }
+$('#sh-fb').onchange=e=>{P.feedback=e.target.checked;touch();toast(P.feedback?'O Olá Estúdio poderá ver este projeto.':'Este projeto voltou a ser só seu.')};
 $('#pj-share').onclick=openShare;$('#rv-share').onclick=openShare;
 $('#sh-f').onsubmit=e=>{e.preventDefault();const em=$('#sh-email').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Confira o e-mail.');if(P.members.some(m=>m.email===em))return toast('Essa pessoa já está no projeto.');
   P.members.push({name:em.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),email:em,role:$('#sh-role').value});$('#sh-email').value='';renderShare();renderPeople();touch();toast(`Convite enviado para ${em} (simulado).`)};
@@ -2098,7 +2210,7 @@ let pfPhoto=null;
 function pfDraw(){$('#pf-av').innerHTML=pfPhoto?`<img src="${pfPhoto}" alt="Sua foto">`:esc(ini($('#pf-name').value||APP.user.name));$('#pf-rm').hidden=!pfPhoto}
 function openProf(){pfPhoto=APP.user.photo||null;$('#pf-name').value=APP.user.name;$('#pf-email').value=APP.user.email;$('#pf-msg').textContent='JPG ou PNG. A foto é cortada em círculo automaticamente.';pfDraw();$('#dl-prof').showModal()}
 $('#open-prof').onclick=openProf;$('#pp-cam').onclick=openProf;$('#pp-av').onclick=openProf;$('#pp-av').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProf()}};
-function renderPerfil(){const u=APP.user;$('#open-pro').hidden=!u.pro;if(u.pro)$('#pp-prosub').textContent=`${PTYPES[u.pro.type].label} · ${u.pro.list?'aparece no diretório':'oculto do diretório'}`;$('#pp-av').innerHTML=u.photo?`<img src="${u.photo}" alt="Sua foto">`:esc(ini(u.name));$('#pp-name').textContent=u.name;$('#pp-email').textContent=u.email;
+function renderPerfil(){const u=APP.user;$('#open-adm').hidden=!(sb&&u.isAdmin);$('#open-pro').hidden=!u.pro;if(u.pro)$('#pp-prosub').textContent=`${PTYPES[u.pro.type].label} · ${u.pro.list?'aparece no diretório':'oculto do diretório'}`;$('#pp-av').innerHTML=u.photo?`<img src="${u.photo}" alt="Sua foto">`:esc(ini(u.name));$('#pp-name').textContent=u.name;$('#pp-email').textContent=u.email;
   const t=$('#pp-trial');t.className=$('#trial').className;t.textContent=$('#trial').textContent;$('#pp-plan').textContent=isPro()?`Plano ativo · ${PRICE}`:daysLeft()>0?`Teste grátis: ${daysLeft()} ${daysLeft()===1?'dia':'dias'}`:'Teste encerrado';
   const nv=APP.projects.reduce((n,p)=>n+(p.count||0),0);$('#pp-stats').innerHTML=`<div><b>${APP.projects.length}</b><span>${APP.projects.length===1?'projeto':'projetos'}</span></div><div><b>${nv}</b><span>${nv===1?'versão':'versões'}</span></div><div><b>${credits()}</b><span>créditos</span></div>`}
 async function pfLoad(f){
@@ -2116,7 +2228,7 @@ $('#pf-av').addEventListener('drop',e=>{e.preventDefault();e.currentTarget.class
 $('#pf-rm').onclick=()=>{pfPhoto=null;pfDraw()};
 $('#pf-name').oninput=pfDraw;
 $('#dl-prof').addEventListener('close',()=>{
-  if($('#dl-prof').returnValue!=='ok')return;
+  if($('#dl-prof').returnValue!=='ok')return;setTimeout(()=>Cloud.saveProfile());
   const old=APP.user.name,name=$('#pf-name').value.trim()||old;
   APP.user.name=name;if(pfPhoto)APP.user.photo=pfPhoto;else delete APP.user.photo;
   for(const m of APP.projects)for(const a of m.avs||[])if(a&&a.e===APP.user.email)a.n=name;
@@ -2136,19 +2248,20 @@ async function fanArt(){
 }
 async function route(){
   const h=location.hash;
-  $$('#v-auth,#v-dash,#v-plan,#v-proj,#v-dir,#v-leg,#v-perfil,#v-legal').forEach(s=>s.hidden=true);
+  $$('#v-auth,#v-dash,#v-plan,#v-proj,#v-dir,#v-leg,#v-perfil,#v-legal,#v-admin').forEach(s=>s.hidden=true);
   if(h==='#termos'||h==='#privacidade'){document.body.classList.toggle('app',!!APP.user);if(P&&P.members){await persist()}P=null;renderTop();$('#bnav').hidden=!APP.user;$('#v-legal').hidden=false;renderLegal(h.slice(1));return}
   document.body.classList.toggle('app',!!APP.user);$('#bnav').hidden=!APP.user;
   const nk=h.startsWith('#p-')||!h||h==='#projetos'||h==='#entrar'?'projetos':h.slice(1);$$('#bnav a').forEach(a=>a.dataset.nav===nk?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#top-av').classList.toggle('cur',h==='#perfil'||h==='#plano');
   if(!APP.user){$('#v-auth').hidden=false;renderTop();fanArt();return}
   renderTop();
-  if(!APP.sample2){try{await createSample2()}catch(e){console.error(e)}}
+  if(!APP.sample2){try{await createSample2();Cloud.syncUp()}catch(e){console.error(e)}}
   if(h.startsWith('#p-')){$('#v-proj').hidden=false;if(!P||P.id!==h.slice(3))await openProject(h.slice(3));else goStep(P.step);applyPending();applyLeg();if(pendingStep&&P){goStep(pendingStep);pendingStep=null}return}
   if(P&&P.members){await persist()}P=null;
   if(h==='#plano'){$('#v-plan').hidden=false;renderPlan();return}
   if(h==='#producao'){$('#v-dir').hidden=false;renderDir();return}
   if(h==='#legislacao'){$('#v-leg').hidden=false;renderGlobalLeg();return}
   if(h==='#perfil'){$('#v-perfil').hidden=false;renderPerfil();return}
+  if(h==='#admin'){$('#v-admin').hidden=false;renderAdmin();return}
   $('#v-dash').hidden=false;renderDash();
 }
 const go=h=>{if(location.hash===h)route();else location.hash=h};
@@ -2156,7 +2269,7 @@ let pendingStep=null;
 $('#nav-new').onclick=()=>openNew();
 $('#nav-mock').onclick=()=>{const m=APP.projects.slice().sort((a,b)=>b.updated-a.updated)[0];if(!m){toast('Crie um projeto primeiro.');return}if(P&&P.id===m.id&&!$('#v-proj').hidden){goStep('mock');scrollTo({top:0,behavior:'smooth'});return}pendingStep='mock';location.hash='#p-'+m.id};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-route();
+(async()=>{if(CLOUD){try{await Cloud.init()}catch(e){console.error(e);sb=null;toast('Sem conexão com a nuvem agora. Usando o modo local.')}}$('#a-sharef').hidden=!sb;route()})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claudeusercontent|claude\.ai/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 document.fonts?.ready?.then(()=>{if(P&&P.step==='var')renderVar()});
 }
