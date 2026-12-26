@@ -130,6 +130,16 @@ body.app .toast{bottom:96px}
 .proprev .lab{display:block;margin-bottom:8px}
 .proprev .card2{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 .pri.danger{background:var(--err)!important;color:#fff!important}.pri.danger:hover{background:#ec7570!important}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:56vh;overflow:auto;padding:2px}
+.pgrid button{display:grid;gap:8px;padding:8px;border-radius:16px;background:var(--field);border:2px solid transparent;min-height:0;text-align:left;font-weight:600;font-size:14px}
+.pgrid button[aria-pressed=true]{border-color:var(--sel);background:var(--hover)}
+.pgrid .pth{aspect-ratio:1;border-radius:10px;background:var(--mesa);display:grid;place-items:center;overflow:hidden}
+.pgrid .pth canvas{max-width:100%;max-height:100%;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.pgrid small{font-weight:400;color:var(--warn);font-size:12px}
+.knifebox{margin-top:14px;background:var(--field);border-radius:18px;padding:16px;display:grid;gap:12px}
+.knifebox b{font-size:15px}.knifebox p{color:var(--mute);font-size:14px;line-height:1.5}
+.knife-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#base-msg{color:var(--ink)}
 .youtag{font-size:12px;font-weight:700;background:var(--field);color:var(--ink);border-radius:999px;padding:4px 10px}
 .perks{display:grid;gap:8px;font-size:15px;padding:0;margin:0;list-style:none}
 .perks li{position:relative;padding-left:18px}.perks li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
@@ -454,7 +464,8 @@ body.app .toast{bottom:96px}
           <input type="file" id="f-base" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,application/pdf,image/*" hidden>
         </label>
         <button id="use-sample" class="ghost" style="margin-top:12px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px;padding-inline:4px">Não tem um rótulo agora? Usar o rótulo de exemplo</button>
-        <div class="row" id="pagebox" hidden style="margin-top:12px"><label class="f" style="flex:1"><span>Página do PDF</span><select id="f-page"></select></label></div>
+        <div class="row" id="pagebox" hidden style="margin-top:12px;justify-content:space-between"><span class="hint" id="pg-info"></span><button class="mini" id="pg-change">Escolher outra página</button></div>
+        <div class="knifebox" id="knifebox" hidden></div>
         <p class="msg" id="base-msg" role="status" style="margin-top:10px"></p>
       </div>
       <div class="fontcol">
@@ -510,7 +521,7 @@ body.app .toast{bottom:96px}
           <button class="mini" id="m-pick">Conta-gotas de cor</button>
           <button class="mini" id="undo" disabled>Desfazer</button>
         </div>
-        <div class="stage" id="stage"><canvas id="stage-cv" width="1200" height="800"></canvas></div>
+        <div class="stage" id="stage"><canvas id="stage-cv" width="1200" height="800"></canvas><img class="knife-ov" alt="" hidden></div>
         <p class="hint" id="stage-hint" style="margin-top:10px"></p>
       </div>
       <div class="ctrlcol">
@@ -568,7 +579,7 @@ body.app .toast{bottom:96px}
     <div class="guide"><div><h2>Crie as versões da linha</h2><p>Escolha uma versão abaixo e edite os textos e as cores. O app avisa quando algo sai do padrão do rótulo original.</p></div><label class="check"><input type="checkbox" id="show-orig">Mostrar posição original</label></div>
     <div class="grid">
       <div class="bigcol">
-        <div class="big" id="big"><canvas id="big-cv"></canvas></div>
+        <div class="big" id="big"><canvas id="big-cv"></canvas><img class="knife-ov" alt="" hidden></div>
         <div class="strip" id="strip" aria-label="Versões"></div>
       </div>
       <div class="edcol" id="ed"></div>
@@ -781,6 +792,14 @@ dialog[open]{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
 #me{padding:0;background:var(--ink);color:var(--bg)}#me:hover{background:#f1efe9}
 .pop button{background:transparent;border-radius:14px}.pop button:hover{background:var(--field)}
 </style>
+<dialog id="dl-pages"><div class="dl" style="max-width:760px">
+  <button class="x ghost" data-close aria-label="Fechar">×</button>
+  <h2>Qual página do PDF é o rótulo?</h2>
+  <p class="hint" id="pp-hint">Este PDF tem várias páginas. Escolha a que tem a arte do rótulo.</p>
+  <div class="pgrid" id="pgrid"></div>
+  <label class="check" id="pp-guidef" hidden><input type="checkbox" id="pp-guide" checked><span id="pp-guidet"></span></label>
+  <div class="row" style="justify-content:flex-end"><button data-close>Cancelar</button><button class="pri" id="pp-ok">Usar esta página</button></div>
+</div></dialog>
 <dialog id="dl-del"><form class="dl" method="dialog">
   <button class="x ghost" value="x" aria-label="Fechar">×</button>
   <h2>Apagar “<span id="del-name"></span>”?</h2>
@@ -1359,7 +1378,7 @@ function goStep(s){
   if(s!=='rotulo'&&!P.base){toast('Envie o rótulo primeiro.');s='rotulo'}
   P.step=s;$$('#steps button').forEach(b=>{b.classList.toggle('cur',b.dataset.step===s);b.classList.toggle('done',stepDone(b.dataset.step));$('.ck',b).textContent=stepDone(b.dataset.step)?'✓':''});
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==s);
-  ({rotulo:renderRotulo,marcar:renderMarcar,var:renderVar,rev:renderRev,leg:renderLeg,mock:renderMock,prod:renderProd})[s]();touch();
+  ({rotulo:renderRotulo,marcar:renderMarcar,var:renderVar,rev:renderRev,leg:renderLeg,mock:renderMock,prod:renderProd})[s]();knifeOv();touch();
 }
 $('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b)goStep(b.dataset.step)};
 $('#v-proj').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b){goStep(b.dataset.to);scrollTo({top:0,behavior:'smooth'})}});
@@ -1370,41 +1389,124 @@ function renderRotulo(){
   if(P.base){pv.hidden=false;pv.width=baseCv.width;pv.height=baseCv.height;pv.getContext('2d').drawImage(baseCv,0,0);$('#up-title').textContent=P.base.name;$('#up-sub').textContent='Toque para trocar o arquivo. Trocar o rótulo apaga as marcações.'}
   else{pv.hidden=true;$('#up-title').textContent='Arraste o rótulo aqui ou toque para escolher';$('#up-sub').textContent='PDF, PNG, JPG ou SVG. Com PDF, encontramos os textos sozinhos.'}
   const pb=$('#pagebox');pb.hidden=!(P.base&&P.base.pages>1&&pdfDoc);
-  if(!pb.hidden)$('#f-page').innerHTML=Array.from({length:P.base.pages},(_,i)=>`<option value="${i+1}" ${i+1===P.base.page?'selected':''}>Página ${i+1}</option>`).join('');
+  if(!pb.hidden)$('#pg-info').textContent=`Página ${P.base.page} de ${P.base.pages} do PDF`;
+  knifeBox();if(P.base?.knife?.guide){const im=new Image();im.onload=()=>{if(P.base?.knife?.guide)pv.getContext('2d').drawImage(im,0,0,pv.width,pv.height)};im.src=P.base.knife.src}
   $('#fonts').innerHTML=P.fonts.length?P.fonts.map((f,i)=>`<span class="chip" style="font-family:'${esc(f.name)}'">${esc(f.name)}<button data-fdel="${i}" aria-label="Remover fonte ${esc(f.name)}">×</button></span>`).join(''):'<span class="hint">Nenhuma fonte enviada ainda.</span>';
 }
-async function newBase(cv,kind,name,texts,page,pages){
+async function newBase(cv,kind,name,texts,page,pages,knife){
   const k=Math.min(1,1800/Math.max(cv.width,cv.height));
-  const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
+  const c=scaleCv(cv,k);
   push();P.sample=false;
   P.base={src:c.toDataURL('image/png'),w:c.width,h:c.height,kind,name,texts:texts||[],page:page||1,pages:pages||1};
+  if(knife){const kn={how:knife.how,label:knife.label,on:knife.how!=='pagina',guide:knife.how==='pagina',orig:P.base.src,clean:scaleCv(knife.clean,k).toDataURL('image/png'),src:scaleCv(knife.overlay,k).toDataURL('image/png')};P.base.knife=kn;P.base.src=kn.on?kn.clean:kn.orig}
   P.layers=[];P.swaps=[];P.variants=[{id:uid(),name:'Versão 1',texts:{},colors:{},swap:{},notes:''}];P.active=0;P.comments={};sel=null;
   await setBaseImage();renderRotulo();touch();goStep('rotulo');
-  $('#base-msg').textContent=texts&&texts.length?`Pronto! Encontramos ${texts.length} textos no PDF. Continue para marcar os que mudam.`:kind==='pdf'?'Rótulo carregado. Os textos do PDF estão em curvas, então você vai marcá-los à mão na próxima etapa.':'Rótulo carregado. Continue para marcar o que muda.';
+  $('#base-msg').textContent=(knife&&knife.how!=='pagina'?'Encontramos a faca em cima da arte e tiramos ela do rótulo. ':'')+(texts&&texts.length?`Pronto! Encontramos ${texts.length} textos no PDF. Continue para marcar os que mudam.`:kind==='pdf'?'Rótulo carregado. Os textos do PDF estão em curvas, então você vai marcá-los à mão na próxima etapa.':'Rótulo carregado. Continue para marcar o que muda.');
 }
+/* ============ faca: páginas e detecção ============ */
+const KNIFE_RX=/fac[aã]|corte|\bcut|die|knife|vinco|dobra|stanz|crease|refile|cutter/i;
+async function pdfKnifeLayers(){try{const oc=await pdfDoc.getOptionalContentConfig();const g=oc.getGroups?.();if(!g)return null;const all=Object.keys(g),ids=all.filter(id=>KNIFE_RX.test(g[id]?.name||''));return ids.length?{ids,all,names:ids.map(i=>g[i].name)}:null}catch(e){return null}}
+async function renderPage(page,vp,vis,transparent){const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');if(!transparent){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  const prm={canvasContext:x,viewport:vp};if(vis){const oc=await pdfDoc.getOptionalContentConfig();for(const [id,on] of Object.entries(vis))oc.setVisibility(id,on);prm.optionalContentConfigPromise=Promise.resolve(oc)}if(transparent)prm.background='rgba(0,0,0,0)';
+  await page.render(prm).promise;return c}
+function boxSum(S,w,x0,y0,x1,y1){return S[y1*(w+1)+x1]-S[y0*(w+1)+x1]-S[y1*(w+1)+x0]+S[y0*(w+1)+x0]}
+function integral(M,w,h){const S=new Uint32Array((w+1)*(h+1));for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=M[y*w+x];S[(y+1)*(w+1)+x+1]=S[y*(w+1)+x+1]+row}}return S}
+function rasterKnife(cv){
+  const w=cv.width,h=cv.height,N=w*h,ctx=cv.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,w,h),d=im.data;
+  const M=new Uint8Array(N);let mc=0;
+  for(let i=0,j=0;i<N;i++,j+=4){const r=d[j],g=d[j+1],b=d[j+2];if(r>165&&b>110&&r-g>85&&b-g>45&&g<140){M[i]=1;mc++}}
+  if(mc<200)return null;
+  const S=integral(M,w,h),R=4,core=new Uint8Array(N),T=new Uint8Array(N);
+  const dens=(x,y,r)=>{const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);return boxSum(S,w,x0,y0,x1,y1)/((x1-x0)*(y1-y0))};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(M[i]&&dens(x,y,R)>.7)core[i]=1}
+  const C=integral(core,w,h),CR=R+3;let tc=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!M[i])continue;const x0=Math.max(0,x-CR),x1=Math.min(w,x+CR+1),y0=Math.max(0,y-CR),y1=Math.min(h,y+CR+1);if(boxSum(C,w,x0,y0,x1,y1)>0)continue;if(dens(x,y,R)<.45){T[i]=1;tc++}}
+  // só linhas longas (ignora textos e detalhes pequenos em magenta)
+  {const lab=new Int32Array(N),minLen=.12*Math.min(w,h);let id=0;tc=0;const st=[];
+    for(let i0=0;i0<N;i0++){if(!T[i0]||lab[i0])continue;id++;let x0=w,x1=0,y0=h,y1=0,cnt=0;const comp=[];st.push(i0);lab[i0]=id;
+      while(st.length){const i=st.pop();comp.push(i);cnt++;const x=i%w,y=(i-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const k=ny*w+nx;if(T[k]&&!lab[k]){lab[k]=id;st.push(k)}}}
+      if(Math.max(x1-x0,y1-y0)<minLen||cnt<60){for(const i of comp)T[i]=0}else tc+=cnt}}
+  if(tc<Math.max(300,N*.0003))return null;
+  // completa trechos retos que passam por cima de áreas da mesma cor (textos, fundos)
+  {const gx=h,gy=w;
+    for(let x=0;x<w;x++){let last=-1;for(let y=0;y<h;y++){const i=y*w+x;if(T[i]===1){if(last>=0&&y-last>1&&y-last<gx){let ok=true;for(let yy=last+1;yy<y;yy++)if(!M[yy*w+x]){ok=false;break}if(ok)for(let yy=last+1;yy<y;yy++)if(!T[yy*w+x])T[yy*w+x]=2}last=y}}}
+    for(let y=0;y<h;y++){let last=-1;for(let x=0;x<w;x++){const i=y*w+x;if(T[i]===1){if(last>=0&&x-last>1&&x-last<gy){let ok=true;for(let xx=last+1;xx<x;xx++)if(!M[y*w+xx]){ok=false;break}if(ok)for(let xx=last+1;xx<x;xx++)if(!T[y*w+xx])T[y*w+xx]=2}last=x}}}
+    // prolonga linhas retas longas por cima de áreas da mesma cor
+    const ext=(get,set,len,lines)=>{for(let a=0;a<lines;a++){let run=0;for(let t=0;t<=len;t++){const v=t<len?get(a,t):0;if(v===1)run++;else{if(run>=30){const s0=t-run;for(let u=s0-1;u>=0&&get(a,u,true);u--)set(a,u);for(let u=t;u<len&&get(a,u,true);u++)set(a,u)}run=0}}}};
+    ext((x,y,m)=>m?(M[y*w+x]&&!T[y*w+x]):T[y*w+x],(x,y)=>{T[y*w+x]=2},h,w);
+    ext((y,x,m)=>m?(M[y*w+x]&&!T[y*w+x]):T[y*w+x],(y,x)=>{T[y*w+x]=2},w,h)}
+  // máscara de remoção: linha + 3px de borda suavizada
+  const TS=integral(T,w,h),K=new Uint8Array(N),list=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;const x0=Math.max(0,x-3),x1=Math.min(w,x+4),y0=Math.max(0,y-3),y1=Math.min(h,y+4);if(boxSum(TS,w,x0,y0,x1,y1)>0){K[i]=1;list.push(i)}}
+  const ov=document.createElement('canvas');ov.width=w;ov.height=h;const oc=ov.getContext('2d'),oi=oc.createImageData(w,h);
+  for(let i=0;i<N;i++)if(T[i]){const j=i*4;oi.data[j]=d[j];oi.data[j+1]=d[j+1];oi.data[j+2]=d[j+2];oi.data[j+3]=255}
+  oc.putImageData(oi,0,0);
+  const orig=document.createElement('canvas');orig.width=w;orig.height=h;orig.getContext('2d').drawImage(cv,0,0);
+  // preenche a linha com as cores em volta
+  let todo=list;const nb=[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
+  for(let pass=0;pass<40&&todo.length;pass++){const upd=[],rest=[];
+    for(const i of todo){let r=0,g=0,b=0,n=0;const x=i%w;for(const o of nb){const k=i+o;if(k<0||k>=N)continue;const kx=k%w;if(Math.abs(kx-x)>1||K[k])continue;const j=k*4;r+=d[j];g+=d[j+1];b+=d[j+2];n++}
+      if(n)upd.push(i,r/n,g/n,b/n);else rest.push(i)}
+    for(let u=0;u<upd.length;u+=4){const i=upd[u],j=i*4;d[j]=upd[u+1];d[j+1]=upd[u+2];d[j+2]=upd[u+3];K[i]=0}
+    todo=rest}
+  ctx.putImageData(im,0,0);
+  return{clean:cv,orig,overlay:ov,how:'cor',label:'linhas finas em magenta'}}
+async function pdfKnife(page,vp,c){const L=await pdfKnifeLayers();
+  if(L){const off=Object.fromEntries(L.ids.map(i=>[i,false])),only=Object.fromEntries(L.all.map(i=>[i,L.ids.includes(i)]));
+    const clean=await renderPage(page,vp,off,false);
+    const A=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,B=clean.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;let diff=0;
+    for(let j=0;j<A.length;j+=16)if(Math.abs(A[j]-B[j])+Math.abs(A[j+1]-B[j+1])+Math.abs(A[j+2]-B[j+2])>30)diff++;
+    if(diff>20){const overlay=await renderPage(page,vp,only,true);return{clean,orig:c,overlay,how:'layer',label:`camada “${L.names[0]}” do PDF`}}}
+  return rasterKnife(c)}
+function coverage(cv){const x=cv.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let j=0;j<d.length;j+=4)if(Math.min(d[j],d[j+1],d[j+2])<235)n++;return n/(d.length/4)}
+let pgSel=1,pgFaca=0,pgName='';
+async function openPagePicker(name){pgName=name;const n=Math.min(pdfDoc.numPages,40);$('#pgrid').innerHTML='';pgFaca=0;pgSel=0;$('#pp-guidef').hidden=true;
+  $('#pp-hint').textContent=`Este PDF tem ${pdfDoc.numPages} páginas. Escolha a que tem a arte do rótulo.`;$('#dl-pages').showModal();
+  for(let i=1;i<=n;i++){const page=await pdfDoc.getPage(i),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:220/Math.max(v1.width,v1.height)});const c=await renderPage(page,vp,null,false);
+    const cov=coverage(c),faca=cov<.07;if(faca&&!pgFaca)pgFaca=i;if(!faca&&!pgSel)pgSel=i;
+    const b=document.createElement('button');b.type='button';b.dataset.pg=i;b.innerHTML=`<div class="pth"></div><span>Página ${i}${faca?'<br><small>Parece ser só a faca</small>':''}</span>`;$('.pth',b).appendChild(c);$('#pgrid').appendChild(b)}
+  if(!pgSel)pgSel=1;markPg()}
+function markPg(){$$('#pgrid [data-pg]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pg===pgSel)));const g=pgFaca&&pgFaca!==pgSel;$('#pp-guidef').hidden=!g;if(g)$('#pp-guidet').textContent=`Usar a página ${pgFaca} como guia da faca nas prévias`}
+$('#pgrid').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){pgSel=+b.dataset.pg;markPg()}};
+$('#pgrid').ondblclick=e=>{if(e.target.closest('[data-pg]'))$('#pp-ok').click()};
+$('#pp-ok').onclick=async()=>{$('#dl-pages').close();$('#base-msg').textContent='Carregando a página…';try{await renderPdfPage(pgSel,pgName,(!$('#pp-guidef').hidden&&$('#pp-guide').checked)?pgFaca:0)}catch(e){console.error(e);$('#base-msg').textContent='Não conseguimos abrir essa página.'}};
+$('#pg-change').onclick=()=>{if(pdfDoc)openPagePicker(P.base.name)};
+function scaleCv(cv,k){if(k===1)return cv;const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c}
+function knifeBox(){const kb=$('#knifebox'),k=P.base?.knife;kb.hidden=!k;if(!k)return;
+  const inArt=k.how!=='pagina';
+  kb.innerHTML=`<div><b>${inArt?'Encontramos a faca em cima da arte':'A faca veio de outra página do PDF'}</b><p>${inArt?`Detectamos ${k.how==='layer'?'pela':'pelas'} ${esc(k.label)}. ${k.on?'Tiramos ela do rótulo para não aparecer nas versões, nos mockups e no PDF.':'Ela está aparecendo na arte.'}`:`A ${esc(k.label)} fica só como guia de corte. Ela não entra nas versões nem nos arquivos.`}</p></div>
+  ${inArt?`<div class="seg" role="group" aria-label="Faca na arte" style="width:fit-content"><button data-kon="1" aria-pressed="${!!k.on}">Tirar da arte</button><button data-kon="0" aria-pressed="${!k.on}">Manter na arte</button></div>`:''}
+  <label class="check"><input type="checkbox" id="k-guide" ${k.guide?'checked':''}>Mostrar a faca como guia nas prévias</label>`}
+$('#knifebox').addEventListener('click',async e=>{const b=e.target.closest('[data-kon]');if(!b)return;const k=P.base.knife,on=b.dataset.kon==='1';if(on===!!k.on)return;k.on=on;P.base.src=on?k.clean:k.orig;await setBaseImage();renderRotulo();touch();toast(on?'Faca tirada da arte.':'A faca voltou para a arte.')});
+$('#knifebox').addEventListener('change',e=>{if(e.target.id==='k-guide'){P.base.knife.guide=e.target.checked;renderRotulo();knifeOv();touch()}});
+function knifeOv(){const k=P?.base?.knife,show=!!(k&&k.guide);$$('.knife-ov').forEach(im=>{im.hidden=!show;if(show&&im.dataset.src!==k.src){im.src=k.src;im.dataset.src=k.src}})}
 async function loadPdfLib(){
   if(window.pdfjsLib&&window.pdfjsWorker)return;const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   await loadScript(B+'pdf.min.js');await loadScript(B+'pdf.worker.min.js');
   if(!window.pdfjsWorker&&window['pdfjs-dist/build/pdf.worker'])window.pdfjsWorker=window['pdfjs-dist/build/pdf.worker'];
   pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';
 }
-async function renderPdfPage(n,name){
+async function renderPdfPage(n,name,facaPage){
   const page=await pdfDoc.getPage(n),v1=page.getViewport({scale:1}),scale=1800/Math.max(v1.width,v1.height),vp=page.getViewport({scale});
-  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:vp}).promise;
+  const c=await renderPage(page,vp,null,false);
+  let knife=null;try{
+    knife=await pdfKnife(page,vp,c);
+    if(!knife&&facaPage){const fp=await pdfDoc.getPage(facaPage),fv=fp.getViewport({scale:1});const ov=await renderPage(fp,fp.getViewport({scale:Math.min(vp.width/fv.width,vp.height/fv.height)}),null,true);const o2=document.createElement('canvas');o2.width=c.width;o2.height=c.height;o2.getContext('2d').drawImage(ov,(c.width-ov.width)/2,(c.height-ov.height)/2);knife={clean:c,orig:c,overlay:o2,how:'pagina',label:`faca da página ${facaPage}`}}
+  }catch(e){console.error(e)}
   const tc=await page.getTextContent(),texts=[];
   for(const it of tc.items){if(!it.str||!it.str.trim())continue;const t=pdfjsLib.Util.transform(vp.transform,it.transform),fh=Math.hypot(t[2],t[3]);if(fh<4)continue;
     const w=(it.width||0)*scale||fh*it.str.length*.55;let st='400',ff=null;
     try{const f=page.commonObjs.get(it.fontName),n=String(f?.name||'').replace(/^[A-Z]{6}\+/,'');if(/bold|black|heavy|semibold|demi/i.test(n)||f?.bold)st='700';if(/italic|oblique/i.test(n)||f?.italic)st='i'+st;ff=SYS.find(sf=>n.toLowerCase().replace(/\s/g,'').startsWith(sf.toLowerCase().replace(/\s/g,'')))||null}catch(_){}
     texts.push({t:it.str.trim().slice(0,80),x:t[4]/c.width,y:(t[5]-fh*.92)/c.height,w:w/c.width,h:fh*1.2/c.height,st,ff})}
-  await newBase(c,'pdf',name,texts,n,pdfDoc.numPages);
+  await newBase(knife?knife.orig:c,'pdf',name,texts,n,pdfDoc.numPages,knife);
 }
 async function onBaseFile(f){
   if(!f)return;if(blocked())return $('#dl-wall').showModal();
   const msg=$('#base-msg');msg.textContent='Carregando o rótulo…';
   try{const ext=(f.name.split('.').pop()||'').toLowerCase();
-    if(ext==='pdf'||f.type==='application/pdf'){await loadPdfLib();pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;await renderPdfPage(1,f.name)}
-    else{const img=await loadImg(await readURL(f));const c=document.createElement('canvas');c.width=img.naturalWidth||1200;c.height=img.naturalHeight||800;c.getContext('2d').drawImage(img,0,0,c.width,c.height);pdfDoc=null;await newBase(c,ext,f.name,[])}
+    if(ext==='pdf'||f.type==='application/pdf'){await loadPdfLib();pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;if(pdfDoc.numPages>1){msg.textContent='';await openPagePicker(f.name)}else await renderPdfPage(1,f.name)}
+    else{const img=await loadImg(await readURL(f));const c=document.createElement('canvas');c.width=img.naturalWidth||1200;c.height=img.naturalHeight||800;c.getContext('2d').drawImage(img,0,0,c.width,c.height);pdfDoc=null;const sc=scaleCv(c,Math.min(1,1800/Math.max(c.width,c.height)));let kn=null;try{kn=rasterKnife(sc)}catch(e){console.error(e)}await newBase(kn?kn.orig:sc,ext,f.name,[],1,1,kn)}
   }catch(e){console.error(e);msg.textContent='Não conseguimos abrir esse arquivo. Tente exportar em PDF ou PNG.'}
 }
 $('#f-base').onchange=e=>{onBaseFile(e.target.files[0]);e.target.value=''};
@@ -1412,7 +1514,6 @@ const drop=$('#drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
 drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');onBaseFile(e.dataTransfer.files[0])});
-$('#f-page').onchange=e=>{if(pdfDoc)renderPdfPage(+e.target.value,P.base.name)};
 async function regFont(name,src){const ff=new FontFace(name,`url(${src})`);await ff.load();document.fonts.add(ff)}
 $('#f-font').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';
