@@ -140,6 +140,15 @@ body.app .toast{bottom:96px}
 .knifebox b{font-size:15px}.knifebox p{color:var(--mute);font-size:14px;line-height:1.5}
 .knife-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #base-msg{color:var(--ink)}
+.palchips{display:flex;flex-wrap:wrap;gap:8px}
+.palchips button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--panel);border:1.5px solid transparent;min-height:0;font-weight:500;font-size:13px;color:var(--mute)}
+.palchips button i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.palchips button[aria-pressed=true]{border-color:var(--sel);color:var(--ink)}
+.palchips em{font-style:normal;font-size:11px;font-weight:700;background:var(--field);border-radius:999px;padding:2px 7px;color:var(--ink)}
+.palvar{display:grid;gap:8px}.palvar .check{font-size:14px}.palvar .check i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.palq{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 6px 74px}
+.palq button{width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.palq button[aria-pressed=true]{border-color:var(--ink)}
 .youtag{font-size:12px;font-weight:700;background:var(--field);color:var(--ink);border-radius:999px;padding:4px 10px}
 .perks{display:grid;gap:8px;font-size:15px;padding:0;margin:0;list-style:none}
 .perks li{position:relative;padding-left:18px}.perks li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
@@ -466,6 +475,7 @@ body.app .toast{bottom:96px}
         <button id="use-sample" class="ghost" style="margin-top:12px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px;padding-inline:4px">Não tem um rótulo agora? Usar o rótulo de exemplo</button>
         <div class="row" id="pagebox" hidden style="margin-top:12px;justify-content:space-between"><span class="hint" id="pg-info"></span><button class="mini" id="pg-change">Escolher outra página</button></div>
         <div class="knifebox" id="knifebox" hidden></div>
+        <div class="knifebox" id="palbox" hidden></div>
         <p class="msg" id="base-msg" role="status" style="margin-top:10px"></p>
       </div>
       <div class="fontcol">
@@ -1350,6 +1360,8 @@ function checks(v){
     if(v.colors[L.id]&&v.colors[L.id].toLowerCase()!==shift(L.color,v).toLowerCase())out.push({lv:'warn',L:L.id,tt:'Cor de texto fora do original',tx:`“${L.name}” usa uma cor diferente da do rótulo original.`,fx:[['Usar cor original','color']]});
   }
   if(!P.sample&&P.base&&!P.base.sample&&!P.fonts.length&&P.layers.some(L=>(v.texts[L.id]??L.text)!==L.text))out.push({lv:'warn',tt:'Fonte original não enviada',tx:'Os textos novos estão numa fonte genérica e podem destoar do rótulo. Envie a fonte na etapa Rótulo.',fx:[['Enviar fonte','font']]});
+  {const fs=P.swaps.find(x=>x.id==='fundo'),t=fs&&v.swap.fundo;if(t&&cdist(t,fs.from)>3&&P.palette){const clash=P.palette.colors.find(c=>c.hex!==P.palette.bg&&c.pct>=.004&&cdist(shift(c.hex,v),t)<60);
+    if(clash)out.push({lv:'warn',tt:'Fundo igual a outra cor do rótulo',tx:`O novo fundo (${t.toUpperCase()}) fica quase igual à cor ${clash.hex.toUpperCase()} do rótulo. Textos e elementos nessa cor vão sumir.`})}}
   if(v.lupa?.on){const r=lupaRect(v);if(r&&r.y+r.h>H/2)out.push({lv:'warn',tt:'Lupa fora da metade superior',tx:'A lupa precisa ficar inteira na metade superior do painel principal. Diminua o tamanho dela.',fx:[['Ver legislação','leg']]});
     const c=P.legal?lupasFor(v):null;if(c&&c.join()!==v.lupa.list.join())out.push({lv:'warn',tt:'Lupa desatualizada',tx:c.length?`Pelos valores nutricionais, a lupa desta versão deveria ser ALTO EM ${c.join(', ')}.`:'Pelos valores nutricionais, esta versão não precisa de lupa.',fx:[['Ver legislação','leg']]})}
   const lu=P.legal?lupasFor(v):null;if(lu&&lu.length&&!P.legal.lupaOk[v.id])out.push({lv:'warn',tt:'Lupa obrigatória',tx:`Pelos valores nutricionais, esta versão precisa da lupa ALTO EM ${lu.join(', ')} na metade superior do painel principal.`,fx:[['Ver legislação','leg']]});
@@ -1390,7 +1402,7 @@ function renderRotulo(){
   else{pv.hidden=true;$('#up-title').textContent='Arraste o rótulo aqui ou toque para escolher';$('#up-sub').textContent='PDF, PNG, JPG ou SVG. Com PDF, encontramos os textos sozinhos.'}
   const pb=$('#pagebox');pb.hidden=!(P.base&&P.base.pages>1&&pdfDoc);
   if(!pb.hidden)$('#pg-info').textContent=`Página ${P.base.page} de ${P.base.pages} do PDF`;
-  knifeBox();if(P.base?.knife?.guide){const im=new Image();im.onload=()=>{if(P.base?.knife?.guide)pv.getContext('2d').drawImage(im,0,0,pv.width,pv.height)};im.src=P.base.knife.src}
+  knifeBox();palBox();if(P.base?.knife?.guide){const im=new Image();im.onload=()=>{if(P.base?.knife?.guide)pv.getContext('2d').drawImage(im,0,0,pv.width,pv.height)};im.src=P.base.knife.src}
   $('#fonts').innerHTML=P.fonts.length?P.fonts.map((f,i)=>`<span class="chip" style="font-family:'${esc(f.name)}'">${esc(f.name)}<button data-fdel="${i}" aria-label="Remover fonte ${esc(f.name)}">×</button></span>`).join(''):'<span class="hint">Nenhuma fonte enviada ainda.</span>';
 }
 async function newBase(cv,kind,name,texts,page,pages,knife){
@@ -1400,9 +1412,37 @@ async function newBase(cv,kind,name,texts,page,pages,knife){
   P.base={src:c.toDataURL('image/png'),w:c.width,h:c.height,kind,name,texts:texts||[],page:page||1,pages:pages||1};
   if(knife){const kn={how:knife.how,label:knife.label,on:knife.how!=='pagina',guide:knife.how==='pagina',orig:P.base.src,clean:scaleCv(knife.clean,k).toDataURL('image/png'),src:scaleCv(knife.overlay,k).toDataURL('image/png')};P.base.knife=kn;P.base.src=kn.on?kn.clean:kn.orig}
   P.layers=[];P.swaps=[];P.variants=[{id:uid(),name:'Versão 1',texts:{},colors:{},swap:{},notes:''}];P.active=0;P.comments={};sel=null;
-  await setBaseImage();renderRotulo();touch();goStep('rotulo');
+  await setBaseImage();
+  try{P.palette=analyzePalette(baseCv);if(P.palette.bg)P.swaps.push({id:'fundo',name:'Cor de fundo',from:P.palette.bg,tol:45})}catch(e){console.error(e);P.palette=null}renderRotulo();touch();goStep('rotulo');
   $('#base-msg').textContent=(knife&&knife.how!=='pagina'?'Encontramos a faca em cima da arte e tiramos ela do rótulo. ':'')+(texts&&texts.length?`Pronto! Encontramos ${texts.length} textos no PDF. Continue para marcar os que mudam.`:kind==='pdf'?'Rótulo carregado. Os textos do PDF estão em curvas, então você vai marcá-los à mão na próxima etapa.':'Rótulo carregado. Continue para marcar o que muda.');
 }
+/* ============ cores do rótulo ============ */
+function analyzePalette(cv){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  const B=new Map(),add=(j,m)=>{const k=(d[j]>>4)<<8|(d[j+1]>>4)<<4|(d[j+2]>>4);let b=m.get(k);if(!b){b=[0,0,0,0];m.set(k,b)}b[0]++;b[1]+=d[j];b[2]+=d[j+1];b[3]+=d[j+2]};
+  const st=Math.max(1,Math.round(Math.sqrt(w*h/250000)));let tot=0;
+  for(let y=0;y<h;y+=st)for(let x=0;x<w;x+=st){const j=(y*w+x)*4;if(d[j+3]<200)continue;add(j,B);tot++}
+  const E=new Map(),fr=Math.max(2,Math.round(Math.min(w,h)*.02));
+  for(let y=0;y<h;y+=st)for(let x=0;x<w;x+=st){if(x>fr&&y>fr&&x<w-fr&&y<h-fr)continue;add((y*w+x)*4,E)}
+  const merge=m=>{const arr=[...m.values()].map(b=>({n:b[0],c:[b[1]/b[0],b[2]/b[0],b[3]/b[0]]})).sort((a,b)=>b.n-a.n),out=[];
+    for(const a of arr){const t=out.find(o=>Math.hypot(o.c[0]-a.c[0],o.c[1]-a.c[1],o.c[2]-a.c[2])<34);if(t){const n=t.n+a.n;t.c=t.c.map((v,i)=>(v*t.n+a.c[i]*a.n)/n);t.n=n}else out.push({n:a.n,c:a.c})}return out.sort((a,b)=>b.n-a.n)};
+  const cols=merge(B).filter(o=>o.n/tot>=.008).slice(0,8).map(o=>({hex:r2h(...o.c),pct:o.n/tot}));
+  const e=merge(E)[0];let bg=null;if(e){const bc=r2h(...e.c);const m=cols.find(o=>cdist(o.hex,bc)<34);bg=m?m.hex:null}
+  return{colors:cols.map(o=>({...o,on:o.pct>=.025||o.hex===bg})),bg}}
+const cdist=(a,b)=>{const x=h2r(a),y=h2r(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+const swapFor=hex=>P.swaps.find(s=>cdist(s.from,hex)<24);
+const projColors=()=>(P.palette?.colors||[]).filter(c=>c.on).map(c=>c.hex);
+function palBox(){const pb=$('#palbox');if(!P.base){pb.hidden=true;return}
+  if(!P.palette&&baseCv){try{P.palette=analyzePalette(baseCv)}catch(e){console.error(e);P.palette={colors:[],bg:null}}}
+  const pal=P.palette;pb.hidden=!pal?.colors.length;if(pb.hidden)return;const on=pal.colors.filter(c=>c.on);
+  pb.innerHTML=`<div><b>Cores do rótulo</b><p>Encontramos ${pal.colors.length} cores. Toque nas que são do projeto (a paleta da marca). Elas aparecem como atalho na hora de criar as versões.</p></div>
+  <div class="palchips">${pal.colors.map((c,i)=>`<button data-pal="${i}" aria-pressed="${!!c.on}" title="${c.hex}"><i style="background:${c.hex}"></i>${c.hex.toUpperCase()}${c.hex===pal.bg?' <em>Fundo</em>':''}</button>`).join('')}</div>
+  ${on.length?`<div class="palvar"><b style="font-size:14px">Quais podem mudar nas versões?</b>${on.map(c=>`<label class="check"><input type="checkbox" data-palsw="${c.hex}" ${swapFor(c.hex)?'checked':''}><i style="background:${c.hex}"></i>${c.hex===pal.bg?'Cor de fundo':c.hex.toUpperCase()}</label>`).join('')}</div>`:''}`}
+$('#palbox').addEventListener('click',e=>{const b=e.target.closest('[data-pal]');if(!b)return;const c=P.palette.colors[+b.dataset.pal];c.on=!c.on;if(!c.on){const s=swapFor(c.hex);if(s)removeSwap(s)}palBox();touch()});
+$('#palbox').addEventListener('change',e=>{const hex=e.target.dataset?.palsw;if(!hex)return;push();
+  if(e.target.checked){if(!swapFor(hex)){const bg=hex===P.palette.bg;P.swaps.push({id:bg?'fundo':uid(),name:bg?'Cor de fundo':'Cor '+(P.swaps.length+1),from:hex,tol:bg?45:55});swapCache.clear()}toast(hex===P.palette.bg?'Agora a cor de fundo pode mudar em cada versão.':'Agora essa cor pode mudar em cada versão.')}
+  else{const s=swapFor(hex);if(s)removeSwap(s)}touch()});
+function removeSwap(s){P.swaps=P.swaps.filter(x=>x!==s);for(const v of P.variants)delete v.swap[s.id];swapCache.clear()}
 /* ============ faca: páginas e detecção ============ */
 const KNIFE_RX=/fac[aã]|corte|\bcut|die|knife|vinco|dobra|stanz|crease|refile|cutter/i;
 async function pdfKnifeLayers(){try{const oc=await pdfDoc.getOptionalContentConfig();const g=oc.getGroups?.();if(!g)return null;const all=Object.keys(g),ids=all.filter(id=>KNIFE_RX.test(g[id]?.name||''));return ids.length?{ids,all,names:ids.map(i=>g[i].name)}:null}catch(e){return null}}
@@ -1648,7 +1688,7 @@ function renderEd(){
     <div class="row" style="justify-content:space-between"><h3>Esta versão</h3><span class="row"><button class="mini" id="v-dup">Duplicar</button>${P.variants.length>1?'<button class="mini" id="v-del">Excluir</button>':''}</span></div>
     <label class="f"><span>Nome da versão</span><input id="v-name" value="${esc(v.name)}"></label>
     ${P.layers.map(L=>`<div class="vt"><label class="f"><span>${esc(L.name)}</span><input data-vt="${L.id}" value="${esc(v.texts[L.id]??L.text)}"></label><input type="color" data-vc="${L.id}" value="${v.colors[L.id]||shift(L.color,v)}" aria-label="Cor de ${esc(L.name)}"></div>`).join('')||'<p class="hint">Nenhum texto marcado. Volte à etapa “O que muda”.</p>'}
-    ${P.swaps.map(s=>{const t=v.swap[s.id]||s.from;return `<div class="vs"><span class="sw" style="background:${s.from}" title="Cor original"></span><span aria-hidden="true">→</span><input type="color" data-vs="${s.id}" value="${t}" aria-label="Nova cor para ${esc(s.name)}"><input data-vh="${s.id}" value="${t}" maxlength="7" aria-label="Código da cor ${esc(s.name)}"><span class="nm">${esc(s.name)}</span></div>`}).join('')}
+    ${P.swaps.map(s=>{const t=v.swap[s.id]||s.from;return `<div class="vs"><span class="sw" style="background:${s.from}" title="Cor original"></span><span aria-hidden="true">→</span><input type="color" data-vs="${s.id}" value="${t}" aria-label="Nova cor para ${esc(s.name)}"><input data-vh="${s.id}" value="${t}" maxlength="7" aria-label="Código da cor ${esc(s.name)}"><span class="nm">${esc(s.name)}</span></div>${projColors().length?`<div class="palq" role="group" aria-label="Cores do projeto para ${esc(s.name)}">${projColors().map(h=>`<button data-pq="${s.id}" data-hex="${h}" style="background:${h}" title="${h.toUpperCase()}" aria-label="Usar ${h.toUpperCase()}" aria-pressed="${cdist(t,h)<3}"></button>`).join('')}</div>`:''}`}).join('')}
   </div>
   <div class="pane"><h3>Padrão da linha</h3><div class="alerts" id="alerts">${alertsHTML(al)}</div></div>
   <div class="pane"><h3>Observações e comentários</h3>
@@ -1678,6 +1718,9 @@ $('#ed').addEventListener('input',e=>{
 });
 $('#ed').addEventListener('click',e=>{
   const v=cur();
+  const pq=e.target.closest('[data-pq]');if(pq){if(blocked()){$('#dl-wall').showModal();return}push();const id=pq.dataset.pq,val=pq.dataset.hex;const s=P.swaps.find(x=>x.id===id);if(s&&val===s.from)delete v.swap[id];else v.swap[id]=val;
+    const a=$(`[data-vs="${id}"]`),b=$(`[data-vh="${id}"]`);if(a)a.value=val;if(b)b.value=val;$$(`[data-pq="${id}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hex===val)));
+    for(const L of P.layers){const ci=$(`[data-vc="${L.id}"]`);if(ci&&!v.colors[L.id])ci.value=shift(L.color,v)}refreshAlerts();redraw();touch();return}
   if(e.target.closest('#v-dup')){push();const n=JSON.parse(JSON.stringify(v));n.id=uid();n.name=v.name+' (cópia)';P.variants.splice(P.active+1,0,n);P.active++;renderVar();touch();return}
   if(e.target.closest('#v-del')){push();P.variants.splice(P.active,1);P.active=clamp(P.active-1,0,P.variants.length-1);renderVar();touch();toast('Versão excluída. Use Desfazer na etapa anterior se precisar.');return}
   const fx=e.target.closest('[data-fx]');
