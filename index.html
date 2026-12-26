@@ -129,6 +129,7 @@ body.app .toast{bottom:96px}
 .bioc{justify-self:end;font-size:12px;color:var(--mute)}
 .proprev .lab{display:block;margin-bottom:8px}
 .proprev .card2{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.pri.danger{background:var(--err)!important;color:#fff!important}.pri.danger:hover{background:#ec7570!important}
 .youtag{font-size:12px;font-weight:700;background:var(--field);color:var(--ink);border-radius:999px;padding:4px 10px}
 .perks{display:grid;gap:8px;font-size:15px;padding:0;margin:0;list-style:none}
 .perks li{position:relative;padding-left:18px}.perks li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
@@ -180,6 +181,10 @@ body.app .toast{bottom:96px}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px;padding-bottom:28px}
 .fold{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg);text-align:left;padding:0;display:grid;font-weight:400;min-height:0;animation:up .5s cubic-bezier(.2,.7,.2,1) both}
 .fold:hover{border-color:var(--ink);background:var(--bg)}
+.foldw{position:relative;display:grid;animation:up .5s cubic-bezier(.2,.7,.2,1) both}.foldw .fold{animation:none}
+.fdel{position:absolute;top:16px;right:16px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--ink);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}
+.fdel svg{width:18px;height:18px}.fdel:hover{background:var(--errbg);color:var(--err)}
+.foldw:hover .fdel,.fdel:focus-visible{opacity:1}@media(hover:none){.fdel{opacity:1}}
 .fold .th{aspect-ratio:3/2;background:var(--panel);display:grid;place-items:center;overflow:hidden;position:relative}
 .fold .th img{width:100%;height:100%;object-fit:contain}
 .fold .th svg{width:56px;height:56px;color:var(--mute)}
@@ -776,6 +781,12 @@ dialog[open]{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
 #me{padding:0;background:var(--ink);color:var(--bg)}#me:hover{background:#f1efe9}
 .pop button{background:transparent;border-radius:14px}.pop button:hover{background:var(--field)}
 </style>
+<dialog id="dl-del"><form class="dl" method="dialog">
+  <button class="x ghost" value="x" aria-label="Fechar">×</button>
+  <h2>Apagar “<span id="del-name"></span>”?</h2>
+  <p class="hint" style="font-size:15px;line-height:1.55">O projeto, todas as versões, comentários e mockups serão apagados de vez<span id="del-cloud">, deste aparelho e da nuvem</span>. Não dá para desfazer.</p>
+  <div class="row" style="justify-content:flex-end"><button value="x">Cancelar</button><button class="pri danger" value="ok" id="del-ok">Apagar projeto</button></div>
+</form></dialog>
 <dialog id="dl-pro"><form class="dl" id="pro-f" method="dialog" novalidate>
   <button class="x ghost" value="x" aria-label="Fechar" formnovalidate>×</button>
   <h2>Perfil profissional</h2>
@@ -1121,6 +1132,7 @@ const Cloud={
     const r=await sb.from('profiles').update({kind:pr?'pro':'marca',pro:pr||null}).eq('id',u.id);if(r.error)console.error(r.error);
     if(pr){const d=await sb.from('pro_directory').upsert({id:u.id,name:u.name,photo:u.photo||null,type:pr.type,biz:pr.biz,city:pr.city,link:pr.link,tags:pr.tags,bio:pr.bio,min:pr.min,lead:pr.lead,listed:pr.list!==false,updated_at:new Date().toISOString()});if(d.error)console.error(d.error)}},
   async pros(){if(!sb||!APP.user?.id)return[];const {data,error}=await sb.from('pro_directory').select('*').eq('listed',true).neq('id',APP.user.id);if(error){console.error(error);return[]}return data||[]},
+  async remove(id){if(!sb||!APP.user?.id)return true;clearTimeout(this.saveT[id]);try{const a=await sb.storage.from('projects').remove([`${APP.user.id}/${id}.json`]);if(a.error)throw a.error;const b=await sb.from('projects').delete().eq('id',id);if(b.error)throw b.error;return true}catch(e){console.error(e);return false}},
   async signOut(){try{await sb?.auth.signOut()}catch(_){}}
 };
 function authMsg(e){const m=String(e?.message||e||'');
@@ -1192,9 +1204,14 @@ function renderDash(){
   const bn=$('#d-banner');
   if(isPro())bn.hidden=true;
   else{bn.hidden=false;const d=daysLeft();bn.innerHTML=d>0?`<div><strong>Teste grátis: ${d} ${d===1?'dia restante':'dias restantes'}</strong><div class="bar"><i style="width:${d/TRIAL*100}%"></i></div></div><a class="btn pri" href="#plano">Assinar por ${PRICE}</a>`:`<div><strong>Seu teste terminou</strong><p class="hint">Os projetos continuam guardados.</p></div><a class="btn pri" href="#plano">Assinar por ${PRICE}</a>`}
-  $('#folders').innerHTML=`<button class="fold newf" id="d-new2"><b>+</b>Novo projeto</button>`+APP.projects.slice().sort((a,b)=>b.updated-a.updated).map((p,i)=>`<button class="fold" data-open="${p.id}" style="animation-delay:${i*.06}s"><div class="th">${p.thumb?`<img src="${p.thumb}" alt="">`:FOLDER}${p.warn?`<span class="wbadge">${p.warn} ${p.warn===1?'alerta':'alertas'}</span>`:''}${p.people>1?`<span class="shared">Compartilhado</span>`:''}</div><div class="mt"><strong>${esc(p.name)}</strong><div class="sub"><span>${p.count} ${p.count===1?'versão':'versões'} · ${new Date(p.updated).toLocaleDateString('pt-BR')}</span><span class="stack">${(p.avs||[]).map(a=>typeof a==='string'?`<span class="av">${esc(a)}</span>`:avHTML(a.n,a.e)).join('')}</span></div></div></button>`).join('');
+  $('#folders').innerHTML=`<button class="fold newf" id="d-new2"><b>+</b>Novo projeto</button>`+APP.projects.slice().sort((a,b)=>b.updated-a.updated).map((p,i)=>`<div class="foldw" style="animation-delay:${i*.06}s"><button class="fdel" data-del="${p.id}" aria-label="Apagar ${esc(p.name)}" title="Apagar projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button><button class="fold" data-open="${p.id}"><div class="th">${p.thumb?`<img src="${p.thumb}" alt="">`:FOLDER}${p.warn?`<span class="wbadge">${p.warn} ${p.warn===1?'alerta':'alertas'}</span>`:''}${p.people>1?`<span class="shared">Compartilhado</span>`:''}</div><div class="mt"><strong>${esc(p.name)}</strong><div class="sub"><span>${p.count} ${p.count===1?'versão':'versões'} · ${new Date(p.updated).toLocaleDateString('pt-BR')}</span><span class="stack">${(p.avs||[]).map(a=>typeof a==='string'?`<span class="av">${esc(a)}</span>`:avHTML(a.n,a.e)).join('')}</span></div></div></button></div>`).join('');
 }
-$('#folders').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)location.hash='#p-'+o.dataset.open;if(e.target.closest('#d-new2'))openNew()});
+let delId=null;
+$('#dl-del').addEventListener('close',async()=>{if($('#dl-del').returnValue!=='ok'||!delId)return;const id=delId,m=APP.projects.find(x=>x.id===id);delId=null;
+  APP.projects=APP.projects.filter(x=>x.id!==id);if(P&&P.id===id)P=null;await DB.del(id);saveApp();renderDash();
+  let ok=true;if(sb)ok=await Cloud.remove(id);toast(ok?`“${m?.name||'Projeto'}” foi apagado.`:'Apagado deste aparelho. Não deu para apagar da nuvem agora; tente de novo mais tarde.')});
+$('#folders').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();delId=d.dataset.del;const m=APP.projects.find(x=>x.id===delId);$('#del-name').textContent=m?.name||'Projeto';$('#del-cloud').hidden=!sb;$('#dl-del').showModal();return}
+  const o=e.target.closest('[data-open]');if(o)location.hash='#p-'+o.dataset.open;if(e.target.closest('#d-new2'))openNew()});
 $('#d-new').onclick=openNew;
 function openNew(){if(blocked())return $('#dl-wall').showModal();$('#new-name').value='';$('#dl-new').showModal();setTimeout(()=>$('#new-name').focus(),50)}
 $('#dl-new').addEventListener('close',async()=>{if($('#dl-new').returnValue!=='ok')return;const name=$('#new-name').value.trim()||'Projeto sem nome';const p=blankProject(name);await DB.set(p.id,p);APP.projects.push(meta(p));saveApp();location.hash='#p-'+p.id});
