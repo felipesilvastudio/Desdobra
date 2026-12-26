@@ -1586,9 +1586,9 @@ function renderRev(){
 }
 (window.claude?.use?.('downloads')||Promise.resolve(null)).then(d=>{DL=d}).catch(()=>{});
 async function saveFile(name,blob){
-  if(DL){try{await DL.save({filename:name,data:blob});return 'Arquivo salvo.'}catch(e){if(e?.code==='declined')return 'Download cancelado.';if(e?.code==='rate_limited')return 'Aguarde um instante e tente de novo.';if(e?.code==='host_unavailable')return 'Este app não salva arquivos. Abra num navegador ou computador.'}}
+  if(DL){try{await DL.save({filename:name,data:blob});return 'Arquivo salvo.'}catch(e){if(e?.code==='declined')return 'Download cancelado.';if(e?.code==='rate_limited')return 'Aguarde um instante e tente de novo.';if(e?.code==='host_unavailable')return 'Este app não salva arquivos. Abra num navegador ou computador.';DL.failed=true}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  return 'Arquivo gerado. Se o download não começar, abra o app num navegador.';
+  return DL?.failed?'Este link não libera downloads. Baixe pelo site felipesilvastudio.github.io/Desdobra':'Arquivo gerado. Se o download não começar, abra o app num navegador.';
 }
 function snap(v){const c=document.createElement('canvas'),k=Math.min(1,1400/Math.max(W,H));if(v)renderTo(c,v,k);else{c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(baseCv,0,0,c.width,c.height)}
   const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);return{src:o.toDataURL('image/jpeg',.9),w:o.width,h:o.height}}
